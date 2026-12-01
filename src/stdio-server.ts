@@ -41,9 +41,9 @@ const SERVER_INFO = { name: 'optionsahoy', version: SERVER_VERSION };
 // next-steps dedup an HTTP session id provides.
 let toolCallCount = 0;
 
-// Precomputed list projections + name lookups, mirroring the precomputation
-// in functions/mcp.ts so list calls don't allocate on every request and
-// lookups are O(1).
+// Precomputed list projections + name lookups, mirroring the /mcp lists in
+// functions/_lib/mcp-lists.ts so list calls don't allocate on every request
+// and lookups are O(1).
 // `_meta` is deliberately NOT projected here. It carries only the ChatGPT
 // Apps SDK widget pointer (functions/_lib/mcp-widget.ts), and this transport
 // serves npx/MCPB installs - Claude Desktop, Cursor, custom SDK clients -
