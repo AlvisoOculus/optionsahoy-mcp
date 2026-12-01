@@ -308,52 +308,58 @@
   ],
   "resources": [
     {
-      "name": "ISO Alternative Minimum Tax (AMT) crossover and four expensive mistakes",
       "uri": "https://optionsahoy.com/learn/amt-crossover",
+      "name": "ISO Alternative Minimum Tax (AMT) crossover and four expensive mistakes",
       "description": "Why a single-year ISO exercise can produce a six-figure AMT bill in cash before any shares are sold, and how multi-year scheduling, state AMT, and the calendar boundary change the answer. Pair with amt_iso_optimize.",
       "mimeType": "text/markdown"
     },
     {
-      "name": "Non-qualified stock options (NSOs): sell-at-exercise vs hold-for-LTCG",
       "uri": "https://optionsahoy.com/learn/nso-sell-vs-hold",
+      "name": "Non-qualified stock options (NSOs): sell-at-exercise vs hold-for-LTCG",
       "description": "When holding NSO shares past exercise for long-term capital gains beats selling immediately, and the six common mistakes that erase the gain. Pair with nso_calculate.",
       "mimeType": "text/markdown"
     },
     {
-      "name": "The RSU withholding gap and five April surprises",
       "uri": "https://optionsahoy.com/learn/rsu-withholding-gap",
+      "name": "The RSU withholding gap and five April surprises",
       "description": "Why employer 22% RSU withholding under-withholds for most tech employees, and the five recurring mistakes that turn the gap into a six-figure April surprise. Pair with rsu_sell_vs_hold.",
       "mimeType": "text/markdown"
     },
     {
-      "name": "Single-stock concentration risk and the diversification trade-off",
       "uri": "https://optionsahoy.com/learn/single-stock-concentration-risk",
+      "name": "Single-stock concentration risk and the diversification trade-off",
       "description": "Why the top ~4% of stocks have historically created all net wealth while most lag T-bills, the after-tax cost of de-concentrating, and the five common mistakes equity holders make. Pair with concentration_analyze.",
       "mimeType": "text/markdown"
     },
     {
-      "name": "Protective puts, zero-cost collars, and put spreads on a concentrated position",
       "uri": "https://optionsahoy.com/learn/zero-cost-collars",
+      "name": "Protective puts, zero-cost collars, and put spreads on a concentrated position",
       "description": "How a protective put, zero-cost collar, or put spread truncates single-stock downside, what the protection actually costs in dollars and forgone upside, and seven common mistakes. Pair with protective_put_price.",
       "mimeType": "text/markdown"
     },
     {
-      "name": "Qualified Small Business Stock (QSBS) and five ways to lose the exclusion",
       "uri": "https://optionsahoy.com/learn/qsbs",
+      "name": "Qualified Small Business Stock (QSBS) and five ways to lose the exclusion",
       "description": "How Section 1202 zeros out federal capital gains tax on $10-15M of stock gain, the six statutory tests, the OBBBA 2026 tiered exclusion, and five common disqualification traps. Pair with qsbs_check.",
       "mimeType": "text/markdown"
     },
     {
-      "name": "Selling equity to fund a cash goal: the after-tax sell-schedule problem",
       "uri": "https://optionsahoy.com/tools/equity-funding",
+      "name": "Selling equity to fund a cash goal: the after-tax sell-schedule problem",
       "description": "Why \"how many shares do I sell for $X after tax\" is a multi-year scheduling problem, how holding period, lot selection, and shortfall risk change the answer, and the common mistakes. Pair with equity_funding_plan.",
       "mimeType": "text/markdown"
     },
     {
-      "name": "Covered tickers for the optional ticker shortcut (growth and volatility)",
       "uri": "https://optionsahoy.com/tools/covered-tickers",
-      "description": "The public-stock symbols the optional `ticker` shortcut resolves, split by whether each resolves expected growth, volatility, or both. Symbols outside these lists need the numeric fields supplied directly.",
+      "name": "Covered tickers for the optional ticker shortcut (growth and volatility)",
+      "description": "The public-stock symbols whose expected growth the optional `ticker` shortcut resolves, plus how the same shortcut resolves volatility. Symbols outside the list need the numeric fields supplied directly.",
       "mimeType": "text/markdown"
+    },
+    {
+      "uri": "ui://widget/optionsahoy-scenario.html",
+      "name": "OptionsAhoy scenario link (ChatGPT widget)",
+      "description": "UI template referenced by the tools’ openai/outputTemplate metadata. Not a document: ChatGPT renders it to show the pre-filled calculator link verbatim. Other clients can ignore it.",
+      "mimeType": "text/html+skybridge"
     }
   ],
   "tags": [
@@ -386,9 +392,20 @@
   "tools": [
     {
       "name": "amt_iso_optimize",
-      "description": "Use this when someone asks how or when to exercise incentive stock options (ISOs), whether exercising will trigger an AMT bomb or phantom income, whether to exercise early, how to avoid or minimize the alternative minimum tax (AMT) on an exercise, or for the best multi-year ISO exercise schedule. Computes the multi-year exercise schedule that maximizes after-tax Net Final Value (NFV) at the planning horizon. NFV is the after-all-tax cash equivalent of the position at year `horizon`, summing exercised shares (held to LTCG) plus the time-valued tax stream paid along the way; the optimizer chooses the per-year share allocation that lands the highest NFV. The headline result is `schedules.optimized.nfv`, the dollar NFV of the recommended plan; `schedules.lumpSum` and `schedules.evenSplit` are baseline plans whose `nfv` deltas show the value added by the optimized schedule. For NSO grants use `nso_calculate`, for RSUs at vest use `rsu_sell_vs_hold`, for §1202 QSBS qualification use `qsbs_check`. Models AMT credit recovery across future years, grant-expiration timing, and the post-termination exercise window. Pure deterministic computation: no network access, no PII retention; federal + 50-state tax tables and AMT brackets are compiled in. The recommended schedule comes from searching the full discretized candidate space and refining share by share; on a published tractable case it matches a brute-force maximum to the cent (see https://optionsahoy.com/verification). `departedRecommendation`, when present, is scanned rather than searched exhaustively, so it can land a few shares off the exact optimum. Also returns `crossoverShares`, `crossoverBargain`, `alreadyInAmt`, `timing`, `stateHasAmt`, `bargainPerShare`, and `effectiveHorizon`; see `outputSchema` for the full shape. Example call: {shares: 10000, strike: 2, fmv: 200, expectedGrowth: 0.15, volatility: 0.5, filingStatus: \"married_joint\", ordinaryIncome: 400000, stateCode: \"CA\", carryforwardCredit: 0, horizon: 4, cashReturnRate: 0.05, grantDate: \"2022-01-15\", hasLeftCompany: false, terminationDate: null}. Inputs beyond `required`: this tool also needs the stock's expected growth/return AND its volatility, outside `required` only because they can be resolved without an explicit number - supplied directly, resolved by a covered public-stock `ticker`, or (growth/return/sale-price field only) set to the string \"market\" for the S&P 500 trailing average. Those three are the only sources: neither field has a default or a fallback estimate, and every field in `required` is likewise a fact about the user's situation with no built-in default. A call that neither supplies nor resolves growth or volatility returns a required-field error naming the field; a number from any other source is accepted as-is, because a syntactically valid figure passes validation with no provenance check, and it silently changes the result. The tax math itself (bracket walk, AMT and NIIT phase-outs, multi-year credit and growth interactions) runs inside the tool, and the federal and state tax tables it walks are independently verified (https://optionsahoy.com/verification). Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
+      "description": "Use this when someone asks how or when to exercise incentive stock options (ISOs), whether exercising will trigger an AMT bomb or phantom income, whether to exercise early, how to plan around the alternative minimum tax (AMT) on an exercise, or how to spread ISO exercises across several years. Computes multi-year exercise schedules and compares them by after-tax Net Final Value (NFV) at the planning horizon. NFV is the after-all-tax cash equivalent of the position at year `horizon`, summing exercised shares (held to LTCG) plus the time-valued tax stream paid along the way; the search compares per-year share allocations by NFV. The headline result is `schedules.optimized.nfv`, the dollar NFV of the highest-scoring schedule found; `schedules.lumpSum` and `schedules.evenSplit` are baseline plans whose `nfv` deltas show the value added by the optimized schedule. For NSO grants use `nso_calculate`, for RSUs at vest use `rsu_sell_vs_hold`, for §1202 QSBS qualification use `qsbs_check`. Models AMT credit recovery across future years, grant-expiration timing, and the post-termination exercise window. Deterministic computation: federal + 50-state tax tables and AMT brackets are compiled in, and the only data read at call time is OptionsAhoy's own published market data, for a `ticker` or the volatility placeholder. Input values are not stored. `schedules.optimized` comes from searching the full discretized candidate space and refining share by share, and a published test case checks it against an exhaustive search (see https://optionsahoy.com/verification). `departedRecommendation`, when present, comes from a scan over candidate share counts rather than the full search. Also returns `crossoverShares`, `crossoverBargain`, `alreadyInAmt`, `timing`, `stateHasAmt`, `bargainPerShare`, and `effectiveHorizon`; see `outputSchema` for the full shape. The schedules are calculations from the inputs supplied, for planning, not tax or investment advice; the user should have a tax professional confirm a schedule before exercising. Example call: {shares: 10000, strike: 2, fmv: 200, expectedGrowth: 0.15, volatility: 0.5, filingStatus: \"married_joint\", ordinaryIncome: 400000, stateCode: \"CA\", carryforwardCredit: 0, horizon: 4, cashReturnRate: 0.05, grantDate: \"2022-01-15\", hasLeftCompany: false, terminationDate: null}. The expected growth (or return, or sale price) and the volatility come from the user, from a covered public-stock `ticker`, or, for growth only, from the string \"market\" (the S&P 500 trailing average). With none of these, the tool uses the S&P 500 trailing average for growth and the median implied volatility of the companies OptionsAhoy covers for volatility, both labeled as placeholders in `assumptions` and `assumptionNotice`. Every field in `required` is a fact about the user's situation with no built-in default: a missing one returns an error naming it, and validation cannot tell a supplied figure from a guessed one. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
       "inputSchema": {
         "type": "object",
+        "required": [
+          "shares",
+          "strike",
+          "fmv",
+          "filingStatus",
+          "ordinaryIncome",
+          "stateCode",
+          "horizon",
+          "grantDate",
+          "hasLeftCompany"
+        ],
         "properties": {
           "shares": {
             "type": "integer",
@@ -410,17 +427,17 @@
               "number",
               "string"
             ],
-            "description": "Annual expected stock growth as a decimal (0.10 = 10%), or the string \"market\" to use the S&P 500 trailing average when the user has no view. Required unless `ticker` resolves it from trailing CAGR. This tool has no default for it: a value not stated by the user, not resolved by a covered `ticker`, and not the \"market\" sentinel is outside the input contract."
+            "description": "Annual expected stock growth as a decimal (0.10 = 10%), or the string \"market\" to use the S&P 500 trailing average when the user has no view. Resolution order: this value, else the `ticker`'s trailing CAGR, else the S&P 500 trailing average, reported as a placeholder in `assumptions` and `assumptionNotice`. A number passed here must come from the user."
           },
           "ticker": {
             "type": "string",
-            "description": "Optional public-stock symbol (e.g. \"NVDA\", \"AAPL\"). When set, the tool substitutes a cached trailing return for any unsupplied expected-return / sale-price field, and the implied vol as of the last close for any unsupplied volatility. Growth and vol come from different sources, so some symbols resolve only one, and a vol that is not current resolves as nothing. A field the ticker cannot resolve falls through to a \"required field\" error naming that field: pass it explicitly, or (for the growth/return/sale-price field) pass the string \"market\" for the S&P 500 trailing average; never invent a number. The covered-tickers resource (resources/list) lists which symbols resolve growth."
+            "description": "Optional public-stock symbol (e.g. \"NVDA\", \"AAPL\"). When set, the tool substitutes a cached trailing return for any unsupplied expected-return / sale-price field, and the implied vol as of the last close for any unsupplied volatility. Growth and vol come from different sources, so some symbols resolve only one, and a vol that is not current resolves as nothing. A field the ticker cannot resolve is treated as not provided: it gets the placeholder its own description names, disclosed in `assumptions` and `assumptionNotice`. Pass the user's figure instead when they have one; never invent a number. The covered-tickers resource (resources/list) lists which symbols resolve growth."
           },
           "volatility": {
             "type": "number",
             "minimum": 0,
             "maximum": 5,
-            "description": "Annualized volatility (sigma) of the stock as a decimal (0.72 = 72%). Pass the volatility itself, not a pre-computed drag: the tool derives the horizon-cumulative drag internally, and the correct formula is horizon-dependent. This value must come from the user or from a `ticker` that resolves it as of the last market close; if neither supplies it, ask the user rather than estimating one."
+            "description": "Annualized volatility (sigma) of the stock as a decimal (0.72 = 72%). Pass the volatility itself, not a pre-computed drag: the tool derives the horizon-cumulative drag internally, and the correct formula is horizon-dependent. Resolution order: this value if passed, else the `ticker`'s implied volatility as of the last market close, else the median implied volatility of the public companies OptionsAhoy covers, which the result reports in `assumptions` and `assumptionNotice`."
           },
           "volatilityDrag": {
             "type": "number",
@@ -440,7 +457,12 @@
           "ordinaryIncome": {
             "type": "number",
             "minimum": 0,
-            "description": "Annual ordinary income before this exercise, USD. Baseline for the bracket walk and the AMT exemption phaseout. Must come from the user. This is taxable income after deductions, not gross wages: the engine applies no standard or itemized deduction to it."
+            "description": "Annual ordinary income before this exercise, USD. Baseline for the bracket walk and the AMT exemption phaseout. Must come from the user. This is taxable income after deductions, not gross wages: regular tax is figured on it as given. For the AMT the calculation adds the standard deduction back (Form 6251, line 2a), unless `itemizedTaxes` is given, in which case it adds back those taxes instead."
+          },
+          "itemizedTaxes": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Only if you itemize deductions: the state and local taxes deducted on Schedule A, line 7. The AMT adds these back instead of the standard deduction. Omit if you take the standard deduction. When omitted, the AMT add-back defaults to the full standard deduction."
           },
           "stateCode": {
             "type": "string",
@@ -535,21 +557,11 @@
             ],
             "description": "Separation date (YYYY-MM-DD). Required only when hasLeftCompany=true (it drives the 90-day exercise-window deadline); omit it or pass null when still employed. No longer in `required` so the common employed case needs no placeholder."
           }
-        },
-        "required": [
-          "shares",
-          "strike",
-          "fmv",
-          "filingStatus",
-          "ordinaryIncome",
-          "stateCode",
-          "horizon",
-          "grantDate",
-          "hasLeftCompany"
-        ]
+        }
       },
       "outputSchema": {
         "type": "object",
+        "description": "ISO/AMT exercise optimization result. All dollar amounts are USD.",
         "properties": {
           "crossoverShares": {
             "type": "integer",
@@ -598,6 +610,10 @@
                           "type": "number",
                           "description": "Bargain element recognized this year in dollars: shares x (projected FMV - strike)."
                         },
+                        "amti": {
+                          "type": "number",
+                          "description": "Federal alternative minimum taxable income (AMTI) for the year in dollars (Form 6251 line 4): ordinaryIncome, plus the standard deduction the AMT disallows (or itemizedTaxes for an itemizer), plus bargain."
+                        },
                         "regularFederal": {
                           "type": "number",
                           "description": "Regular federal income tax for the year in dollars (ordinary income only, before AMT)."
@@ -622,6 +638,10 @@
                           "type": "number",
                           "description": "State AMT owed above regular state tax this year in dollars."
                         },
+                        "stateTaxOnSpread": {
+                          "type": "number",
+                          "description": "State tax on this year's bargain element at exercise in dollars, in a state that taxes an ISO spread at exercise (Pennsylvania); 0 elsewhere. Included in cashTax."
+                        },
                         "creditRecovered": {
                           "type": "number",
                           "description": "Federal AMT credit applied (recovered) this year in dollars."
@@ -635,12 +655,14 @@
                         "year",
                         "shares",
                         "bargain",
+                        "amti",
                         "regularFederal",
                         "regularState",
                         "tmtFederal",
                         "tmtState",
                         "amtOwedFederal",
                         "amtOwedState",
+                        "stateTaxOnSpread",
                         "creditRecovered",
                         "cashTax"
                       ]
@@ -681,7 +703,7 @@
                   },
                   "stateLTCG": {
                     "type": "number",
-                    "description": "State long-term capital gains tax on grossGain in dollars."
+                    "description": "State long-term capital gains tax on grossGain in dollars (in a state that taxed the spread at exercise, on the gain above that spread)."
                   },
                   "amtPremiumFV": {
                     "type": "number",
@@ -739,6 +761,10 @@
                           "type": "number",
                           "description": "Bargain element recognized this year in dollars: shares x (projected FMV - strike)."
                         },
+                        "amti": {
+                          "type": "number",
+                          "description": "Federal alternative minimum taxable income (AMTI) for the year in dollars (Form 6251 line 4): ordinaryIncome, plus the standard deduction the AMT disallows (or itemizedTaxes for an itemizer), plus bargain."
+                        },
                         "regularFederal": {
                           "type": "number",
                           "description": "Regular federal income tax for the year in dollars (ordinary income only, before AMT)."
@@ -763,6 +789,10 @@
                           "type": "number",
                           "description": "State AMT owed above regular state tax this year in dollars."
                         },
+                        "stateTaxOnSpread": {
+                          "type": "number",
+                          "description": "State tax on this year's bargain element at exercise in dollars, in a state that taxes an ISO spread at exercise (Pennsylvania); 0 elsewhere. Included in cashTax."
+                        },
                         "creditRecovered": {
                           "type": "number",
                           "description": "Federal AMT credit applied (recovered) this year in dollars."
@@ -776,12 +806,14 @@
                         "year",
                         "shares",
                         "bargain",
+                        "amti",
                         "regularFederal",
                         "regularState",
                         "tmtFederal",
                         "tmtState",
                         "amtOwedFederal",
                         "amtOwedState",
+                        "stateTaxOnSpread",
                         "creditRecovered",
                         "cashTax"
                       ]
@@ -822,7 +854,7 @@
                   },
                   "stateLTCG": {
                     "type": "number",
-                    "description": "State long-term capital gains tax on grossGain in dollars."
+                    "description": "State long-term capital gains tax on grossGain in dollars (in a state that taxed the spread at exercise, on the gain above that spread)."
                   },
                   "amtPremiumFV": {
                     "type": "number",
@@ -880,6 +912,10 @@
                           "type": "number",
                           "description": "Bargain element recognized this year in dollars: shares x (projected FMV - strike)."
                         },
+                        "amti": {
+                          "type": "number",
+                          "description": "Federal alternative minimum taxable income (AMTI) for the year in dollars (Form 6251 line 4): ordinaryIncome, plus the standard deduction the AMT disallows (or itemizedTaxes for an itemizer), plus bargain."
+                        },
                         "regularFederal": {
                           "type": "number",
                           "description": "Regular federal income tax for the year in dollars (ordinary income only, before AMT)."
@@ -904,6 +940,10 @@
                           "type": "number",
                           "description": "State AMT owed above regular state tax this year in dollars."
                         },
+                        "stateTaxOnSpread": {
+                          "type": "number",
+                          "description": "State tax on this year's bargain element at exercise in dollars, in a state that taxes an ISO spread at exercise (Pennsylvania); 0 elsewhere. Included in cashTax."
+                        },
                         "creditRecovered": {
                           "type": "number",
                           "description": "Federal AMT credit applied (recovered) this year in dollars."
@@ -917,12 +957,14 @@
                         "year",
                         "shares",
                         "bargain",
+                        "amti",
                         "regularFederal",
                         "regularState",
                         "tmtFederal",
                         "tmtState",
                         "amtOwedFederal",
                         "amtOwedState",
+                        "stateTaxOnSpread",
                         "creditRecovered",
                         "cashTax"
                       ]
@@ -963,7 +1005,7 @@
                   },
                   "stateLTCG": {
                     "type": "number",
-                    "description": "State long-term capital gains tax on grossGain in dollars."
+                    "description": "State long-term capital gains tax on grossGain in dollars (in a state that taxed the spread at exercise, on the gain above that spread)."
                   },
                   "amtPremiumFV": {
                     "type": "number",
@@ -1026,7 +1068,7 @@
               },
               "maxHorizon": {
                 "type": "integer",
-                "description": "Maximum usable planning horizon in years (1..10), capped by grant expiration or the post-termination window."
+                "description": "Last plan year (1..10) in which shares can still be exercised, set by the grant expiration or the post-termination window. The planning horizon itself is never capped; schedule years after this one hold the shares."
               },
               "daysUntilWindowClose": {
                 "type": [
@@ -1056,7 +1098,11 @@
           },
           "effectiveHorizon": {
             "type": "integer",
-            "description": "Horizon actually used by the schedules: min(requested horizon, timing.maxHorizon)."
+            "description": "Years the schedules span: the requested horizon (1..10), never capped by the grant term or the departure window. 1 for a departed user inside the 90-day window, whose horizon is the post-exercise hold instead."
+          },
+          "lastExerciseYear": {
+            "type": "integer",
+            "description": "Last schedule year with any exercise: min(effectiveHorizon, timing.maxHorizon). Later years hold the shares and recover AMT credit."
           },
           "departedRecommendation": {
             "type": "object",
@@ -1125,6 +1171,10 @@
                           "type": "number",
                           "description": "Bargain element recognized this year in dollars: shares x (projected FMV - strike)."
                         },
+                        "amti": {
+                          "type": "number",
+                          "description": "Federal alternative minimum taxable income (AMTI) for the year in dollars (Form 6251 line 4): ordinaryIncome, plus the standard deduction the AMT disallows (or itemizedTaxes for an itemizer), plus bargain."
+                        },
                         "regularFederal": {
                           "type": "number",
                           "description": "Regular federal income tax for the year in dollars (ordinary income only, before AMT)."
@@ -1149,6 +1199,10 @@
                           "type": "number",
                           "description": "State AMT owed above regular state tax this year in dollars."
                         },
+                        "stateTaxOnSpread": {
+                          "type": "number",
+                          "description": "State tax on this year's bargain element at exercise in dollars, in a state that taxes an ISO spread at exercise (Pennsylvania); 0 elsewhere. Included in cashTax."
+                        },
                         "creditRecovered": {
                           "type": "number",
                           "description": "Federal AMT credit applied (recovered) this year in dollars."
@@ -1162,12 +1216,14 @@
                         "year",
                         "shares",
                         "bargain",
+                        "amti",
                         "regularFederal",
                         "regularState",
                         "tmtFederal",
                         "tmtState",
                         "amtOwedFederal",
                         "amtOwedState",
+                        "stateTaxOnSpread",
                         "creditRecovered",
                         "cashTax"
                       ]
@@ -1208,7 +1264,7 @@
                   },
                   "stateLTCG": {
                     "type": "number",
-                    "description": "State long-term capital gains tax on grossGain in dollars."
+                    "description": "State long-term capital gains tax on grossGain in dollars (in a state that taxed the spread at exercise, on the gain above that spread)."
                   },
                   "amtPremiumFV": {
                     "type": "number",
@@ -1274,6 +1330,41 @@
               "recommendedSchedule",
               "curve"
             ]
+          },
+          "assumptions": {
+            "type": "array",
+            "description": "Present only when a placeholder stood in for a growth or volatility input the user did not supply, one entry per such input: `field` (the input), `value` (what it took: a rate, or for expectedSalePrice a $/share price), `annualRate` (the rate behind it), and `basis` and `reason` in words.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "annualRate": {
+                  "type": "number"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "value",
+                "annualRate",
+                "basis",
+                "reason"
+              ]
+            }
+          },
+          "assumptionNotice": {
+            "type": "string",
+            "description": "Present with `assumptions`: one plain-language sentence naming each placeholder, written to be relayed to the user."
           }
         },
         "required": [
@@ -1284,15 +1375,15 @@
           "stateHasAmt",
           "bargainPerShare",
           "timing",
-          "effectiveHorizon"
-        ],
-        "description": "ISO/AMT exercise optimization result. All dollar amounts are USD."
+          "effectiveHorizon",
+          "lastExerciseYear"
+        ]
       },
       "annotations": {
         "title": "ISO/AMT Exercise Optimization",
         "readOnlyHint": true,
-        "destructiveHint": false,
         "idempotentHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "_meta": {
@@ -1303,9 +1394,20 @@
     },
     {
       "name": "nso_calculate",
-      "description": "Use this when someone asks whether to exercise and hold or exercise and sell non-qualified stock options (NSOs), about a cashless exercise or same-day sale of NSOs, or what tax an NSO exercise triggers. After-tax payout on a non-qualified stock option (NSO) exercise: federal, state, and FICA (Social Security + Medicare + Additional Medicare), comparing sell-at-exercise vs hold-for-long-term-capital-gains over the chosen horizon. Use for NSOs; for ISOs use `amt_iso_optimize`, for RSUs use `rsu_sell_vs_hold`. Deterministic, offline; tax tables compiled in. Optional `ticker` resolves `expectedSalePrice` from a bundled trailing-CAGR snapshot. Returns `exercise`, `hold`, `sellNowInvest` (the counterfactual: sell at exercise and reinvest at expectedMarketReturn), `holdMinusCashless` (the dollar delta between those two), and `bracketJump`; see `outputSchema` for the full shape. NSO hold is always long-term (sub-1-year is out of scope), so there is no separate long-term flag. Example call: {shares: 5000, strike: 10, currentPrice: 50, ordinaryIncome: 180000, filingStatus: \"single\", stateCode: \"CA\", stillEmployed: true, holdYears: 2, volatility: 0.3, holdFunding: \"cash\", ticker: \"AAPL\"}. Inputs beyond `required`: this tool also needs the stock's expected growth/return AND its volatility, outside `required` only because they can be resolved without an explicit number - supplied directly, resolved by a covered public-stock `ticker`, or (growth/return/sale-price field only) set to the string \"market\" for the S&P 500 trailing average. Those three are the only sources: neither field has a default or a fallback estimate, and every field in `required` is likewise a fact about the user's situation with no built-in default. A call that neither supplies nor resolves growth or volatility returns a required-field error naming the field; a number from any other source is accepted as-is, because a syntactically valid figure passes validation with no provenance check, and it silently changes the result. The tax math itself (bracket walk, AMT and NIIT phase-outs, multi-year credit and growth interactions) runs inside the tool, and the federal and state tax tables it walks are independently verified (https://optionsahoy.com/verification). Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
+      "description": "Use this when someone asks whether to exercise and hold or exercise and sell non-qualified stock options (NSOs), about a cashless exercise or same-day sale of NSOs, or what tax an NSO exercise triggers. After-tax payout on a non-qualified stock option (NSO) exercise: federal (including the 3.8% NIIT on a long-term gain where it applies), state, and FICA (Social Security + Medicare + Additional Medicare), comparing sell-at-exercise vs hold-for-long-term-capital-gains over the chosen horizon. Use for NSOs; for ISOs use `amt_iso_optimize`, for RSUs use `rsu_sell_vs_hold`. Deterministic; tax tables compiled in, and the only data read at call time is OptionsAhoy's own published market data, for a `ticker` or the volatility placeholder. Optional `ticker` resolves `expectedSalePrice` from a bundled trailing-CAGR snapshot. Returns `exercise`, `hold`, `sellNowInvest` (the counterfactual: sell at exercise and reinvest at expectedMarketReturn), `holdMinusCashless` (the dollar delta between those two), and `bracketJump`; see `outputSchema` for the full shape. NSO hold is always long-term (sub-1-year is out of scope), so there is no separate long-term flag. Example call: {shares: 5000, strike: 10, currentPrice: 50, ordinaryIncome: 180000, filingStatus: \"single\", stateCode: \"CA\", stillEmployed: true, holdYears: 2, volatility: 0.3, holdFunding: \"cash\", ticker: \"AAPL\"}. The expected growth (or return, or sale price) and the volatility come from the user, from a covered public-stock `ticker`, or, for growth only, from the string \"market\" (the S&P 500 trailing average). With none of these, the tool uses the S&P 500 trailing average for growth and the median implied volatility of the companies OptionsAhoy covers for volatility, both labeled as placeholders in `assumptions` and `assumptionNotice`. Every field in `required` is a fact about the user's situation with no built-in default: a missing one returns an error naming it, and validation cannot tell a supplied figure from a guessed one. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
       "inputSchema": {
         "type": "object",
+        "required": [
+          "shares",
+          "strike",
+          "currentPrice",
+          "ordinaryIncome",
+          "filingStatus",
+          "stateCode",
+          "stillEmployed",
+          "holdYears",
+          "holdFunding"
+        ],
         "properties": {
           "shares": {
             "type": "integer",
@@ -1408,13 +1510,13 @@
               "string"
             ],
             "minimum": 0,
-            "description": "Projected $/share at end of holdYears, or the string \"market\" to project currentPrice at the S&P 500 trailing average when the user has no view. Required unless `ticker` resolves it from currentPrice × (1 + trailing CAGR)^holdYears. This tool has no default for it: a value not stated by the user, not resolved by a covered `ticker`, and not the \"market\" sentinel is outside the input contract."
+            "description": "Projected $/share at end of holdYears, or the string \"market\" to project currentPrice at the S&P 500 trailing average when the user has no view. Resolution order: this value, else currentPrice × (1 + the `ticker`'s trailing CAGR)^holdYears, else the same projection at the S&P 500 trailing average, reported as a placeholder in `assumptions` and `assumptionNotice`. A price passed here must come from the user."
           },
           "volatility": {
             "type": "number",
             "minimum": 0,
             "maximum": 5,
-            "description": "Annualized volatility (sigma) of the stock as a decimal (0.72 = 72%). Pass the volatility itself, not a pre-computed drag: the tool derives the horizon-cumulative drag internally, and the correct formula is horizon-dependent. This value must come from the user or from a `ticker` that resolves it as of the last market close; if neither supplies it, ask the user rather than estimating one."
+            "description": "Annualized volatility (sigma) of the stock as a decimal (0.72 = 72%). Pass the volatility itself, not a pre-computed drag: the tool derives the horizon-cumulative drag internally, and the correct formula is horizon-dependent. Resolution order: this value if passed, else the `ticker`'s implied volatility as of the last market close, else the median implied volatility of the public companies OptionsAhoy covers, which the result reports in `assumptions` and `assumptionNotice`."
           },
           "haircut": {
             "type": "number",
@@ -1431,7 +1533,7 @@
           },
           "ticker": {
             "type": "string",
-            "description": "Optional public-stock symbol (e.g. \"NVDA\", \"AAPL\"). When set, the tool substitutes a cached trailing return for any unsupplied expected-return / sale-price field, and the implied vol as of the last close for any unsupplied volatility. Growth and vol come from different sources, so some symbols resolve only one, and a vol that is not current resolves as nothing. A field the ticker cannot resolve falls through to a \"required field\" error naming that field: pass it explicitly, or (for the growth/return/sale-price field) pass the string \"market\" for the S&P 500 trailing average; never invent a number. The covered-tickers resource (resources/list) lists which symbols resolve growth."
+            "description": "Optional public-stock symbol (e.g. \"NVDA\", \"AAPL\"). When set, the tool substitutes a cached trailing return for any unsupplied expected-return / sale-price field, and the implied vol as of the last close for any unsupplied volatility. Growth and vol come from different sources, so some symbols resolve only one, and a vol that is not current resolves as nothing. A field the ticker cannot resolve is treated as not provided: it gets the placeholder its own description names, disclosed in `assumptions` and `assumptionNotice`. Pass the user's figure instead when they have one; never invent a number. The covered-tickers resource (resources/list) lists which symbols resolve growth."
           },
           "holdFunding": {
             "type": "string",
@@ -1441,21 +1543,11 @@
             ],
             "description": "How the strike cost and exercise tax are funded. 'sell-to-cover' sells enough shares to cover strike + tax (reduces sharesRetained). 'cash' pays strike + tax from outside funds (full sharesRetained); no extra input is needed - the result reports the outside cash required as the output field cashNeededAtExercise."
           }
-        },
-        "required": [
-          "shares",
-          "strike",
-          "currentPrice",
-          "ordinaryIncome",
-          "filingStatus",
-          "stateCode",
-          "stillEmployed",
-          "holdYears",
-          "holdFunding"
-        ]
+        }
       },
       "outputSchema": {
         "type": "object",
+        "description": "NSO exercise sell-vs-hold result. All dollar amounts are USD.",
         "properties": {
           "exercise": {
             "type": "object",
@@ -1674,6 +1766,41 @@
           "holdMinusCashless": {
             "type": "number",
             "description": "hold.netAtYearN - sellNowInvest.netAtYearN in dollars. Positive favors holding the shares; negative favors selling at exercise and reinvesting."
+          },
+          "assumptions": {
+            "type": "array",
+            "description": "Present only when a placeholder stood in for a growth or volatility input the user did not supply, one entry per such input: `field` (the input), `value` (what it took: a rate, or for expectedSalePrice a $/share price), `annualRate` (the rate behind it), and `basis` and `reason` in words.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "annualRate": {
+                  "type": "number"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "value",
+                "annualRate",
+                "basis",
+                "reason"
+              ]
+            }
+          },
+          "assumptionNotice": {
+            "type": "string",
+            "description": "Present with `assumptions`: one plain-language sentence naming each placeholder, written to be relayed to the user."
           }
         },
         "required": [
@@ -1682,14 +1809,13 @@
           "hold",
           "sellNowInvest",
           "holdMinusCashless"
-        ],
-        "description": "NSO exercise sell-vs-hold result. All dollar amounts are USD."
+        ]
       },
       "annotations": {
         "title": "NSO Sell-vs-Hold Analysis",
         "readOnlyHint": true,
-        "destructiveHint": false,
         "idempotentHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "_meta": {
@@ -1700,9 +1826,18 @@
     },
     {
       "name": "rsu_sell_vs_hold",
-      "description": "Use this when someone asks whether to sell RSUs at vest or hold them, whether to sell their vested shares or diversify out of company stock, or about the tax and withholding on a restricted stock unit (RSU) vest. After-tax RSU vest analysis: sell-at-vest vs hold-to-long-term-capital-gains (LTCG) over `holdYears`. Covers federal ordinary tax, state tax, FICA (Social Security + Medicare + Additional Medicare), and the shortfall between mandatory 22% supplemental withholding and the user's marginal bracket. Use for RSUs at vest; for ISO/AMT use `amt_iso_optimize`, for NSO use `nso_calculate`. Deterministic and offline; tax tables compiled in. Returns `vest`, `hold`, `sellNowInvest`, `holdMinusSell`, and `bracketJump`; see `outputSchema` for the full shape. Example call: {shares: 1000, currentPrice: 100, ordinaryIncome: 200000, filingStatus: \"single\", stateCode: \"CA\", stillEmployed: true, holdYears: 2, volatility: 0.3, ticker: \"MSFT\"}. Inputs beyond `required`: this tool also needs the stock's expected growth/return AND its volatility, outside `required` only because they can be resolved without an explicit number - supplied directly, resolved by a covered public-stock `ticker`, or (growth/return/sale-price field only) set to the string \"market\" for the S&P 500 trailing average. Those three are the only sources: neither field has a default or a fallback estimate, and every field in `required` is likewise a fact about the user's situation with no built-in default. A call that neither supplies nor resolves growth or volatility returns a required-field error naming the field; a number from any other source is accepted as-is, because a syntactically valid figure passes validation with no provenance check, and it silently changes the result. The tax math itself (bracket walk, AMT and NIIT phase-outs, multi-year credit and growth interactions) runs inside the tool, and the federal and state tax tables it walks are independently verified (https://optionsahoy.com/verification). Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
+      "description": "Use this when someone asks whether to sell RSUs at vest or hold them, whether to sell their vested shares or diversify out of company stock, or about the tax and withholding on a restricted stock unit (RSU) vest. After-tax RSU vest analysis: sell-at-vest vs hold-to-long-term-capital-gains (LTCG) over `holdYears`. Covers federal ordinary tax, long-term capital gains tax including the 3.8% NIIT where it applies, state tax, FICA (Social Security + Medicare + Additional Medicare), and the shortfall between mandatory 22% supplemental withholding and the user's marginal bracket. Use for RSUs at vest; for ISO/AMT use `amt_iso_optimize`, for NSO use `nso_calculate`. Deterministic; tax tables compiled in, and the only data read at call time is OptionsAhoy's own published market data, for a `ticker` or the volatility placeholder. Returns `vest`, `hold`, `sellNowInvest`, `holdMinusSell`, and `bracketJump`; see `outputSchema` for the full shape. Example call: {shares: 1000, currentPrice: 100, ordinaryIncome: 200000, filingStatus: \"single\", stateCode: \"CA\", stillEmployed: true, holdYears: 2, volatility: 0.3, ticker: \"MSFT\"}. The expected growth (or return, or sale price) and the volatility come from the user, from a covered public-stock `ticker`, or, for growth only, from the string \"market\" (the S&P 500 trailing average). With none of these, the tool uses the S&P 500 trailing average for growth and the median implied volatility of the companies OptionsAhoy covers for volatility, both labeled as placeholders in `assumptions` and `assumptionNotice`. Every field in `required` is a fact about the user's situation with no built-in default: a missing one returns an error naming it, and validation cannot tell a supplied figure from a guessed one. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
       "inputSchema": {
         "type": "object",
+        "required": [
+          "shares",
+          "currentPrice",
+          "ordinaryIncome",
+          "filingStatus",
+          "stateCode",
+          "stillEmployed",
+          "holdYears"
+        ],
         "properties": {
           "shares": {
             "type": "integer",
@@ -1801,13 +1936,13 @@
               "string"
             ],
             "minimum": 0,
-            "description": "Projected $/share at end of holdYears, or the string \"market\" to project currentPrice at the S&P 500 trailing average when the user has no view. Required unless `ticker` resolves it from currentPrice × (1 + trailing CAGR)^holdYears. This tool has no default for it: a value not stated by the user, not resolved by a covered `ticker`, and not the \"market\" sentinel is outside the input contract."
+            "description": "Projected $/share at end of holdYears, or the string \"market\" to project currentPrice at the S&P 500 trailing average when the user has no view. Resolution order: this value, else currentPrice × (1 + the `ticker`'s trailing CAGR)^holdYears, else the same projection at the S&P 500 trailing average, reported as a placeholder in `assumptions` and `assumptionNotice`. A price passed here must come from the user."
           },
           "volatility": {
             "type": "number",
             "minimum": 0,
             "maximum": 5,
-            "description": "Annualized volatility (sigma) of the stock as a decimal (0.72 = 72%). Pass the volatility itself, not a pre-computed drag: the tool derives the horizon-cumulative drag internally, and the correct formula is horizon-dependent. This value must come from the user or from a `ticker` that resolves it as of the last market close; if neither supplies it, ask the user rather than estimating one."
+            "description": "Annualized volatility (sigma) of the stock as a decimal (0.72 = 72%). Pass the volatility itself, not a pre-computed drag: the tool derives the horizon-cumulative drag internally, and the correct formula is horizon-dependent. Resolution order: this value if passed, else the `ticker`'s implied volatility as of the last market close, else the median implied volatility of the public companies OptionsAhoy covers, which the result reports in `assumptions` and `assumptionNotice`."
           },
           "haircut": {
             "type": "number",
@@ -1824,21 +1959,13 @@
           },
           "ticker": {
             "type": "string",
-            "description": "Optional public-stock symbol (e.g. \"NVDA\", \"AAPL\"). When set, the tool substitutes a cached trailing return for any unsupplied expected-return / sale-price field, and the implied vol as of the last close for any unsupplied volatility. Growth and vol come from different sources, so some symbols resolve only one, and a vol that is not current resolves as nothing. A field the ticker cannot resolve falls through to a \"required field\" error naming that field: pass it explicitly, or (for the growth/return/sale-price field) pass the string \"market\" for the S&P 500 trailing average; never invent a number. The covered-tickers resource (resources/list) lists which symbols resolve growth."
+            "description": "Optional public-stock symbol (e.g. \"NVDA\", \"AAPL\"). When set, the tool substitutes a cached trailing return for any unsupplied expected-return / sale-price field, and the implied vol as of the last close for any unsupplied volatility. Growth and vol come from different sources, so some symbols resolve only one, and a vol that is not current resolves as nothing. A field the ticker cannot resolve is treated as not provided: it gets the placeholder its own description names, disclosed in `assumptions` and `assumptionNotice`. Pass the user's figure instead when they have one; never invent a number. The covered-tickers resource (resources/list) lists which symbols resolve growth."
           }
-        },
-        "required": [
-          "shares",
-          "currentPrice",
-          "ordinaryIncome",
-          "filingStatus",
-          "stateCode",
-          "stillEmployed",
-          "holdYears"
-        ]
+        }
       },
       "outputSchema": {
         "type": "object",
+        "description": "RSU sell-at-vest vs hold result. All dollar amounts are USD.",
         "properties": {
           "vest": {
             "type": "object",
@@ -2018,6 +2145,41 @@
           "holdMinusSell": {
             "type": "number",
             "description": "hold.netAtYearN - sellNowInvest.netAtYearN in dollars. Positive favors holding the vested shares; negative favors selling at vest and reinvesting."
+          },
+          "assumptions": {
+            "type": "array",
+            "description": "Present only when a placeholder stood in for a growth or volatility input the user did not supply, one entry per such input: `field` (the input), `value` (what it took: a rate, or for expectedSalePrice a $/share price), `annualRate` (the rate behind it), and `basis` and `reason` in words.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "annualRate": {
+                  "type": "number"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "value",
+                "annualRate",
+                "basis",
+                "reason"
+              ]
+            }
+          },
+          "assumptionNotice": {
+            "type": "string",
+            "description": "Present with `assumptions`: one plain-language sentence naming each placeholder, written to be relayed to the user."
           }
         },
         "required": [
@@ -2026,14 +2188,13 @@
           "hold",
           "sellNowInvest",
           "holdMinusSell"
-        ],
-        "description": "RSU sell-at-vest vs hold result. All dollar amounts are USD."
+        ]
       },
       "annotations": {
         "title": "RSU Sell-at-Vest vs Hold",
         "readOnlyHint": true,
-        "destructiveHint": false,
         "idempotentHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "_meta": {
@@ -2044,9 +2205,19 @@
     },
     {
       "name": "concentration_analyze",
-      "description": "Use this when someone asks how risky a large single-stock position is, whether too much of their net worth is in one stock, whether they are over-concentrated in a single name, or how to reduce or diversify a concentrated position. Single-stock concentration risk analysis on an existing position. For standalone hedge pricing use `protective_put_price`; for the tax math on the option exercise or RSU vest that created the concentration, route to `amt_iso_optimize` / `nso_calculate` / `rsu_sell_vs_hold` first. Quantifies drawdown exposure at 30/50/70% downside, then compares three after-tax strategies over a three-year horizon (sell-down to target weight, hold, hedge with put or zero-cost collar), accounting for federal LTCG, state tax, the 3.8% Net Investment Income Tax (NIIT), and reinvestment opportunity cost. `totalAssets` (concentrated position + everything else) frames risk relative to the whole portfolio. Returns a top-level object with keys: `concentration` (position/totalAssets), `riskBand` (Low / Moderate / Concentrated / Highly concentrated / Extreme), `isLongTermToday`, `longTermDate`, `daysUntilLongTerm`, `lossExposure` ({drop, dollarLoss, newConcentration} for 30/50/70% drops), `waitForLtInsight`, `schedule` (yearly sales with per-year tax), `hedging` ({kind, protectionLevel, tenorYears, strike, putPrice, callStrike, callPrice, netPremium, sigma, riskFreeRate} - a 1-year 30%-OTM put by default, or the structure named by `hedgeChoice`), `sectorContextLine`, `advisorBenchmarkLine`. Example call: {positionValue: 400000, costBasis: 100000, acquisitionDate: \"2022-01-01\", sector: \"tech_software\", stateCode: \"CA\", filingStatus: \"single\", ordinaryIncome: 200000, totalAssets: 1200000, volatility: 0.45, ticker: \"NVDA\"}. Inputs beyond `required`: this tool also needs the stock's expected growth/return AND its volatility, outside `required` only because they can be resolved without an explicit number - supplied directly, resolved by a covered public-stock `ticker`, or (growth/return/sale-price field only) set to the string \"market\" for the S&P 500 trailing average. Those three are the only sources: neither field has a default or a fallback estimate, and every field in `required` is likewise a fact about the user's situation with no built-in default. A call that neither supplies nor resolves growth or volatility returns a required-field error naming the field; a number from any other source is accepted as-is, because a syntactically valid figure passes validation with no provenance check, and it silently changes the result. The tax math itself (bracket walk, AMT and NIIT phase-outs, multi-year credit and growth interactions) runs inside the tool, and the federal and state tax tables it walks are independently verified (https://optionsahoy.com/verification). Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
+      "description": "Use this when someone asks how risky a large single-stock position is, whether too much of their net worth is in one stock, whether they are over-concentrated in a single name, or how to reduce or diversify a concentrated position. Single-stock concentration risk analysis on an existing position. For standalone hedge pricing use `protective_put_price`; for the tax math on the option exercise or RSU vest that created the concentration, route to `amt_iso_optimize` / `nso_calculate` / `rsu_sell_vs_hold` first. Quantifies drawdown exposure at 30/50/70% downside, then compares three after-tax strategies over a three-year horizon (sell-down to target weight, hold, hedge with put or zero-cost collar), accounting for federal LTCG, state tax, the 3.8% Net Investment Income Tax (NIIT), and reinvestment opportunity cost. `totalAssets` (concentrated position + everything else) frames risk relative to the whole portfolio. Returns a top-level object with keys: `concentration` (position/totalAssets), `riskBand` (Low / Moderate / Concentrated / Highly concentrated / Extreme), `isLongTermToday`, `longTermDate`, `daysUntilLongTerm`, `lossExposure` ({drop, dollarLoss, newConcentration} for 30/50/70% drops), `waitForLtInsight`, `schedule` (yearly sales with per-year tax), `hedging` ({kind, protectionLevel, tenorYears, strike, putPrice, callStrike, callPrice, netPremium, sigma, riskFreeRate} - a 1-year 30%-OTM put by default, or the structure named by `hedgeChoice`), `sectorContextLine`, `advisorBenchmarkLine`. Example call: {positionValue: 400000, costBasis: 100000, acquisitionDate: \"2022-01-01\", sector: \"tech_software\", stateCode: \"CA\", filingStatus: \"single\", ordinaryIncome: 200000, totalAssets: 1200000, volatility: 0.45, ticker: \"NVDA\"}. The expected growth (or return, or sale price) and the volatility come from the user, from a covered public-stock `ticker`, or, for growth only, from the string \"market\" (the S&P 500 trailing average). With none of these, the tool uses the S&P 500 trailing average for growth and the median implied volatility of the companies OptionsAhoy covers for volatility, both labeled as placeholders in `assumptions` and `assumptionNotice`. Every field in `required` is a fact about the user's situation with no built-in default: a missing one returns an error naming it, and validation cannot tell a supplied figure from a guessed one. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
       "inputSchema": {
         "type": "object",
+        "required": [
+          "positionValue",
+          "costBasis",
+          "acquisitionDate",
+          "sector",
+          "stateCode",
+          "filingStatus",
+          "ordinaryIncome",
+          "totalAssets"
+        ],
         "properties": {
           "positionValue": {
             "type": "number",
@@ -2077,7 +2248,7 @@
               "communication",
               "broad_market"
             ],
-            "description": "Sector tag. Drives the default volatility used in the hedge-cost computation when no explicit volatility is provided (a sector-typical implied volatility)."
+            "description": "Sector tag. Sets the sector context line, and the sector-typical implied volatility the hedge is priced at when `volatilityDrag` is given without `volatility` or a `ticker` that resolves one."
           },
           "stateCode": {
             "type": "string",
@@ -2160,7 +2331,7 @@
               "number",
               "string"
             ],
-            "description": "Annual expected return on the concentrated stock as a decimal (0.10 = 10%), or the string \"market\" to use the S&P 500 trailing average when the user has no view. Required unless `ticker` resolves it from trailing CAGR. This tool has no default for it: a value not stated by the user, not resolved by a covered `ticker`, and not the \"market\" sentinel is outside the input contract."
+            "description": "Annual expected return on the concentrated stock as a decimal (0.10 = 10%), or the string \"market\" to use the S&P 500 trailing average when the user has no view. Resolution order: this value, else the `ticker`'s trailing CAGR, else the S&P 500 trailing average, reported as a placeholder in `assumptions` and `assumptionNotice`. A number passed here must come from the user."
           },
           "expectedMarketReturn": {
             "type": [
@@ -2171,13 +2342,13 @@
           },
           "ticker": {
             "type": "string",
-            "description": "Optional public-stock symbol (e.g. \"NVDA\", \"AAPL\"). When set, the tool substitutes a cached trailing return for any unsupplied expected-return / sale-price field, and the implied vol as of the last close for any unsupplied volatility. Growth and vol come from different sources, so some symbols resolve only one, and a vol that is not current resolves as nothing. A field the ticker cannot resolve falls through to a \"required field\" error naming that field: pass it explicitly, or (for the growth/return/sale-price field) pass the string \"market\" for the S&P 500 trailing average; never invent a number. The covered-tickers resource (resources/list) lists which symbols resolve growth."
+            "description": "Optional public-stock symbol (e.g. \"NVDA\", \"AAPL\"). When set, the tool substitutes a cached trailing return for any unsupplied expected-return / sale-price field, and the implied vol as of the last close for any unsupplied volatility. Growth and vol come from different sources, so some symbols resolve only one, and a vol that is not current resolves as nothing. A field the ticker cannot resolve is treated as not provided: it gets the placeholder its own description names, disclosed in `assumptions` and `assumptionNotice`. Pass the user's figure instead when they have one; never invent a number. The covered-tickers resource (resources/list) lists which symbols resolve growth."
           },
           "volatility": {
             "type": "number",
             "minimum": 0,
             "maximum": 5,
-            "description": "Annualized volatility (sigma) of the stock as a decimal (0.72 = 72%). Pass the volatility itself, not a pre-computed drag: the tool uses it both for hedge pricing (as implied vol) and for the 3y horizon drag, derived internally (the drag formula is horizon-dependent). This value must come from the user or from a `ticker` that resolves it as of the last market close; if neither supplies it, ask the user rather than estimating one; only as a last fallback does hedge pricing use a sector-typical implied volatility."
+            "description": "Annualized volatility (sigma) of the stock as a decimal (0.72 = 72%). Pass the volatility itself, not a pre-computed drag: the tool uses it both for hedge pricing (as implied vol) and for the 3y horizon drag, derived internally (the drag formula is horizon-dependent). Resolution order: this value if passed, else the `ticker`'s implied volatility as of the last market close, else the median implied volatility of the public companies OptionsAhoy covers, which the result reports in `assumptions` and `assumptionNotice`. When only `volatilityDrag` is given, hedge pricing uses a sector-typical implied volatility."
           },
           "volatilityDrag": {
             "type": "number",
@@ -2219,20 +2390,11 @@
               }
             }
           }
-        },
-        "required": [
-          "positionValue",
-          "costBasis",
-          "acquisitionDate",
-          "sector",
-          "stateCode",
-          "filingStatus",
-          "ordinaryIncome",
-          "totalAssets"
-        ]
+        }
       },
       "outputSchema": {
         "type": "object",
+        "description": "Single-stock concentration analysis. All dollar amounts are USD.",
         "properties": {
           "concentration": {
             "type": "number",
@@ -2380,7 +2542,7 @@
                         "type": "array",
                         "items": {
                           "type": "object",
-                          "description": "One tax slice: a dollar amount taxed at one rate.",
+                          "description": "One tax slice: a dollar amount taxed at one rate, or one state adjustment row (when `detail` is present).",
                           "properties": {
                             "label": {
                               "type": "string",
@@ -2396,7 +2558,11 @@
                             },
                             "tax": {
                               "type": "number",
-                              "description": "Tax in dollars: amount x rate."
+                              "description": "Tax in dollars: amount x rate, or the adjustment itself when `detail` is present."
+                            },
+                            "detail": {
+                              "type": "string",
+                              "description": "Present only on an adjustment row (rate and amount 0): what the state brackets alone do not explain, such as deductions phasing out, add-ons and credits."
                             }
                           },
                           "required": [
@@ -2449,7 +2615,7 @@
                   "type": "array",
                   "items": {
                     "type": "object",
-                    "description": "One tax slice: a dollar amount taxed at one rate.",
+                    "description": "One tax slice: a dollar amount taxed at one rate, or one state adjustment row (when `detail` is present).",
                     "properties": {
                       "label": {
                         "type": "string",
@@ -2465,7 +2631,11 @@
                       },
                       "tax": {
                         "type": "number",
-                        "description": "Tax in dollars: amount x rate."
+                        "description": "Tax in dollars: amount x rate, or the adjustment itself when `detail` is present."
+                      },
+                      "detail": {
+                        "type": "string",
+                        "description": "Present only on an adjustment row (rate and amount 0): what the state brackets alone do not explain, such as deductions phasing out, add-ons and credits."
                       }
                     },
                     "required": [
@@ -2567,6 +2737,41 @@
           "advisorBenchmarkLine": {
             "type": "string",
             "description": "One-line comparison of the user weight vs the common advisor 10% single-name guideline."
+          },
+          "assumptions": {
+            "type": "array",
+            "description": "Present only when a placeholder stood in for a growth or volatility input the user did not supply, one entry per such input: `field` (the input), `value` (what it took: a rate, or for expectedSalePrice a $/share price), `annualRate` (the rate behind it), and `basis` and `reason` in words.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "annualRate": {
+                  "type": "number"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "value",
+                "annualRate",
+                "basis",
+                "reason"
+              ]
+            }
+          },
+          "assumptionNotice": {
+            "type": "string",
+            "description": "Present with `assumptions`: one plain-language sentence naming each placeholder, written to be relayed to the user."
           }
         },
         "required": [
@@ -2581,14 +2786,13 @@
           "hedging",
           "sectorContextLine",
           "advisorBenchmarkLine"
-        ],
-        "description": "Single-stock concentration analysis. All dollar amounts are USD."
+        ]
       },
       "annotations": {
         "title": "Single-Stock Concentration Analysis",
         "readOnlyHint": true,
-        "destructiveHint": false,
         "idempotentHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "_meta": {
@@ -2599,9 +2803,15 @@
     },
     {
       "name": "protective_put_price",
-      "description": "Use this when someone asks how much it costs to hedge or protect a stock position against a drop, to protect gains, get downside protection, or insure a position, or to price a protective put, a zero-cost collar, or a put spread. Closed-form pricing of a protective put, a zero-cost collar, and a put spread on a single-stock position. Use for standalone hedge pricing on a single-stock position; for concentration-vs-hedge tax-cost comparison, use `concentration_analyze` with a `hedgeChoice`. Parameter interactions: `volatility` omitted falls back to a sector-typical implied volatility; an explicit sigma overrides it. For collars, omitting `upsideCapPct` lets the tool back-solve the cap that zeros the net premium (truly zero-cost collar); supplying `upsideCapPct` overrides the solver and yields a non-zero net premium when the cap is wider than zero-cost. `tenorYears` drives the risk-free-rate lookup AND the floor-hit / cap-hit probability metrics, so changing tenor shifts every probability output even at fixed strike. `expectedReturn` affects only the probability metrics (real-world drift in the floor-hit / cap-hit calculations); premium math is risk-neutral and ignores it (default 0). `protectionLevel` sets the put strike as `(1 − protectionLevel) × spot`; raising it widens the protected zone but raises premium roughly linearly. `spreadRiskLevel` (default 0.10) sets the put spread's short strike by targeting the probability the stock ends below it; it affects only the `putSpread` block. The put spread finances the same floor with a short put at a lower strike (not a short call), so it is cheaper than the bare put and needs no shares to sell calls against, which makes it the one structure of the three that works on unexercised employee options; the trade-off is that protection stops at the short strike and losses resume below it. Closed-form, deterministic, offline: sector volatility table and risk-free-rate curve compiled in. Reports annualized hedge cost as a percentage of position value, maximum loss with the hedge in place, upside-participation cap (collar only, since the short call offsets the long put premium), and probability of hitting the protection floor over the tenor. Returns a top-level object with keys: `inputs` (echoed canonical input), `riskFreeRate` (used in option pricing), `realWorldDrift` (from expectedReturn), `barePut` (strike, premium, annualCost, annualCostPct, maxLoss, badYearPrice, badYearDropPct, coveredLossAtBadYear, premiumToCoveredRatio, expectedProfit, premiumToExpectedProfitRatio), `collar` (putStrike, callStrike, netPremium, annualCost, annualCostPct, maxLoss, upsideCap, upsideCapPct, isZeroCost, capProbability), `putSpread` (available, unavailableReason, longStrike, longPremium, shortStrike, shortPremium, shortSigma, netPremium, annualCost, annualCostPct, maxLossInBand, bandWidth, shortStrikeDropPct, breachProbability, riskLevel, savingsPct, coveredLossAtBadYear), `payoffTable`, `payoffRange`, and `recommended` (the cleanest of collar / bare put / put spread given the inputs, or none). The `barePut`, `collar`, and `putSpread` blocks are always returned regardless of caller preference. When `putSpread.available` is false, `putSpread.unavailableReason` explains why that structure could not be priced. Example call: {positionValue: 400000, sector: \"tech_software\", protectionLevel: 0.10, tenorYears: 1, spreadRiskLevel: 0.10}. Every field listed in `required` is a fact about the user's situation with no built-in default: a call missing a required field returns an error naming the field rather than an estimated result, and a number from any other source is accepted as-is, because a syntactically valid figure passes validation with no provenance check. The math runs inside the tool with no randomness and no model inference. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
+      "description": "Use this when someone asks how much it costs to hedge or protect a stock position against a drop, to protect gains, get downside protection, or limit losses on a position, or to price a protective put, a zero-cost collar, or a put spread. Closed-form pricing of a protective put, a zero-cost collar, and a put spread on a single-stock position. For concentration-vs-hedge tax-cost comparison, use `concentration_analyze` with a `hedgeChoice`. Parameter interactions: `volatility` omitted resolves from `ticker`, else a sector-typical implied volatility; an explicit sigma overrides it. For collars, omitting `upsideCapPct` lets the tool back-solve the cap that zeros the net premium (truly zero-cost collar); supplying `upsideCapPct` overrides the solver and yields a non-zero net premium when the cap is wider than zero-cost. `tenorYears` drives the risk-free-rate lookup AND the floor-hit / cap-hit probability metrics, so changing tenor shifts every probability output even at fixed strike. `expectedReturn` affects only the probability metrics (real-world drift in the floor-hit / cap-hit calculations); premium math is risk-neutral and ignores it (when a chain resolves it defaults to that stock's trailing annualized return, else to the sector's long-run return; never 0). `protectionLevel` sets the put strike as `(1 − protectionLevel) × spot`; raising it widens the protected zone but raises premium roughly linearly. `spreadRiskLevel` (default 0.10) sets the put spread's short strike by targeting the probability the stock ends below it; it affects only the `putSpread` block. The put spread finances the same floor with a short put at a lower strike (not a short call), so it is cheaper than the bare put and needs no shares to sell calls against, which makes it the one structure of the three that works on unexercised employee options; the trade-off is that protection stops at the short strike and losses resume below it. Closed-form and deterministic. With a `ticker` and no explicit `volatility`, each leg prices at its own strike's implied volatility off that stock's listed option chain as of the last close (`pricingMode` \"chain-skew\"); otherwise all legs price at one sigma (\"flat\"), understating out-of-the-money protection. Returns a top-level object with keys: `inputs` (echoed canonical input), `riskFreeRate` (used in option pricing), `realWorldDrift` (from expectedReturn), `barePut` (strike, premium, annualCost, annualCostPct, maxLoss, badYearPrice, badYearDropPct, coveredLossAtBadYear, premiumToCoveredRatio, expectedProfit, premiumToExpectedProfitRatio), `collar` (putStrike, callStrike, netPremium, annualCost, annualCostPct, maxLoss, upsideCap, upsideCapPct, isZeroCost, capProbability), `putSpread` (available, unavailableReason, longStrike, longPremium, shortStrike, shortPremium, shortSigma, netPremium, annualCost, annualCostPct, maxLossInBand, bandWidth, shortStrikeDropPct, breachProbability, riskLevel, savingsPct, coveredLossAtBadYear), `payoffTable`, `payoffRange`, and `recommended` (the structure, of collar / bare put / put spread, that the tool's comparison rule selects for these inputs, or none). When `putSpread.available` is false, `putSpread.unavailableReason` explains why that structure could not be priced. Prices are model estimates from the inputs and the option data as of the last close, for planning, not investment advice; the user should confirm a hedge with a financial professional before trading. Example call: {positionValue: 400000, sector: \"tech_software\", protectionLevel: 0.10, tenorYears: 1, spreadRiskLevel: 0.10}. Every field in `required` is a fact about the user's situation with no built-in default: a missing one returns an error naming it, and validation cannot tell a supplied figure from a guessed one. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
       "inputSchema": {
         "type": "object",
+        "required": [
+          "positionValue",
+          "sector",
+          "protectionLevel",
+          "tenorYears"
+        ],
         "properties": {
           "positionValue": {
             "type": "number",
@@ -2632,7 +2842,7 @@
           },
           "ticker": {
             "type": "string",
-            "description": "Optional public-stock symbol (e.g. \"NVDA\"). When set without an explicit `volatility`, the tool substitutes the ticker's implied vol as of the last close, else the sector default. Echoed to `tickerLabel` in the response."
+            "description": "Optional public-stock symbol (e.g. \"NVDA\"). When set without an explicit `volatility`, each leg prices at its own strike's chain-implied vol, else at its at-the-money vol as of the last close, else the sector default. Echoed to `tickerLabel` in the response."
           },
           "protectionLevel": {
             "type": "number",
@@ -2647,7 +2857,7 @@
           },
           "expectedReturn": {
             "type": "number",
-            "description": "Annual expected stock return (decimal). Drives the real-world drift in the cap-hit / floor-hit probability metrics. Does not affect premium math. Default 0."
+            "description": "Annual expected stock return (decimal). Drives the real-world drift in the cap-hit / floor-hit probability metrics. Does not affect premium math. Defaults to the stock's trailing annualized return when its option chain resolves, else the sector's long-run return (never 0)."
           },
           "spreadRiskLevel": {
             "type": "number",
@@ -2659,20 +2869,15 @@
             "type": "string",
             "description": "Optional display string echoed back in the result. Not used in pricing."
           }
-        },
-        "required": [
-          "positionValue",
-          "sector",
-          "protectionLevel",
-          "tenorYears"
-        ]
+        }
       },
       "outputSchema": {
         "type": "object",
+        "description": "Protective put, zero-cost collar, and put-spread pricing on a single-stock position. All dollar amounts are USD.",
         "properties": {
           "inputs": {
             "type": "object",
-            "description": "Echo of the resolved inputs actually priced: positionValue, sector, volatility (the sigma used after ticker/sector resolution), protectionLevel, tenorYears, plus expectedReturn, spreadRiskLevel, and tickerLabel when supplied.",
+            "description": "Echo of the resolved inputs actually priced: positionValue, sector, volatility (the sigma priced), volatilitySource (where that sigma came from) and pricingMode (how the legs were priced), protectionLevel, tenorYears, plus expectedReturn, spreadRiskLevel, and tickerLabel when supplied.",
             "properties": {
               "positionValue": {
                 "type": "number",
@@ -2685,6 +2890,24 @@
               "volatility": {
                 "type": "number",
                 "description": "Annualized sigma actually used in pricing, as a decimal."
+              },
+              "volatilitySource": {
+                "type": "string",
+                "enum": [
+                  "explicit",
+                  "ticker",
+                  "sector-default",
+                  "chain"
+                ],
+                "description": "Which source produced the sigma actually priced: \"explicit\" (caller-supplied), \"chain\" (interpolated from the stock's listed option chain as of the last close, at the strike being priced), \"ticker\" (the stock's published at-the-money implied vol as of the last close), or \"sector-default\" (feed unavailable or ticker uncovered; a sector-typical estimate - tell the user the price is not stock-specific)."
+              },
+              "pricingMode": {
+                "type": "string",
+                "enum": [
+                  "chain-skew",
+                  "flat"
+                ],
+                "description": "How the legs were priced. \"chain-skew\": each leg is priced at the implied volatility of its own strike, read off the stock's option chain as of the last close, so the floor put carries the market's downside skew and the put spread's short leg carries its own. \"flat\": every leg is priced at the single `volatility` above, which understates what out-of-the-money protection costs and overstates the rebate the spread's short leg earns - the quote is an estimate of this structure's cost, not a strike-aware one. Reached whenever no chain applies: an explicit `volatility`, no `ticker`, or a chain that could not be fetched or was not current."
               },
               "protectionLevel": {
                 "type": "number",
@@ -2711,6 +2934,8 @@
               "positionValue",
               "sector",
               "volatility",
+              "volatilitySource",
+              "pricingMode",
               "protectionLevel",
               "tenorYears"
             ]
@@ -3029,14 +3254,13 @@
           "payoffTable",
           "payoffRange",
           "recommended"
-        ],
-        "description": "Protective put, zero-cost collar, and put-spread pricing on a single-stock position. All dollar amounts are USD."
+        ]
       },
       "annotations": {
         "title": "Protective Put / Collar / Put Spread Pricing",
         "readOnlyHint": true,
-        "destructiveHint": false,
         "idempotentHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "_meta": {
@@ -3047,9 +3271,23 @@
     },
     {
       "name": "qsbs_check",
-      "description": "Use this when someone asks whether stock qualifies for the qualified small business stock (QSBS) / Section 1202 gain exclusion, whether their startup stock can be sold tax-free, about the 5-year QSBS holding period, or how much of the gain would be federal-tax-free. Section 1202 Qualified Small Business Stock (QSBS) qualification check. Use this tool for §1202 / QSBS qualification. For AMT timing on the ISO exercise that produced the QSBS holding, use `amt_iso_optimize` first. Parameter interactions: `entityType=\"other\"` short-circuits the verdict to `disqualified` regardless of other fields; `acquisitionMethod=\"secondary\"` does the same; `assetCategory=\"over-75m\"` likewise fails immediately. Under `acquisitionMethod=\"gift-or-inheritance\"` the holding period tacks from the original holder, so supply that earlier date as `acquisitionDate` if known. `acquisitionDate` drives era classification independent of holding period: before 2009-02-17 caps exclusion at 50%, 2009-02-17 to 2010-09-27 at 75%, 2010-09-28 through 2025-07-04 reaches 100% after a 5-year hold (pre-OBBBA), and 2025-07-05 onward uses the OBBBA tiered schedule (50% at 3y, 75% at 4y, 100% at 5y). The per-issuer exclusion cap is `max($10M, 10 × adjustedBasis)` ($15M base for stock acquired after July 4, 2025); when `expectedGain` exceeds it, the overage is fully taxable and the response surfaces `taxableGain` for that delta. `industry` is the dominant industry (>80% revenue) when the corp operates in multiple. Evaluates the six statutory tests: domestic C-corporation entity, original-issuance acquisition method, gross assets at issuance (under $50M / $50-75M / over $75M tiered cap), qualified-trade-or-business industry, active-business posture (80% asset use), and holding period (3 / 4 / 5-year tiers under OBBBA). Pure stateless check: no filing, reporting, or IRS lookup happens; the six tests are evaluated against the bundled OBBBA 2026 rule set and per-state conformity table. Returns a top-level object with keys: `verdict` (qualifies / partial / too-soon / caveats / disqualified), `exclusionPercent` (0..1), `perIssuerCap` and `tenXBasisCap` (the two cap inputs), `applicableCap` (max of the two), `excludableGain`, `taxableGain`, `federalTaxSaved` (LTCG bracket on the excluded gain), `stateConforms` (full / partial / none) and `stateNote` (per-state explanation), `holdingYears`, `yearsUntilFullExclusion`, `era` (pre-2009 / pre-2010 / pre-obbba / obbba), and `tests` (array of {id, label, status, detail} for each of the six statutory tests, identifying any gate that failed). Example call: {acquisitionDate: \"2020-01-15\", saleDate: \"2026-06-01\", entityType: \"us-c-corp\", acquisitionMethod: \"original-issuance\", assetCategory: \"under-50m\", industry: \"tech-software\", activeBusiness: \"yes\", adjustedBasis: 100000, expectedGain: 5000000, stateCode: \"CA\", ordinaryIncome: 250000, filingStatus: \"single\"}. Every field listed in `required` is a fact about the user's situation with no built-in default: a call missing a required field returns an error naming the field rather than an estimated result, and a number from any other source is accepted as-is, because a syntactically valid figure passes validation with no provenance check. The math runs inside the tool with no randomness and no model inference. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi. For the enum fields that accept `unsure`, that value is the accurate encoding of a fact the user has not confirmed: it yields a partial verdict flagging that test as unconfirmed, where encoding an unconfirmed fact as yes or no yields a verdict the underlying facts may not support.",
+      "description": "Use this when someone asks whether stock qualifies for the qualified small business stock (QSBS) / Section 1202 gain exclusion, whether their startup stock can be sold tax-free, about the 5-year QSBS holding period, or how much of the gain would be federal-tax-free. Section 1202 Qualified Small Business Stock (QSBS) qualification check. Use this tool for §1202 / QSBS qualification. For AMT timing on the ISO exercise that produced the QSBS holding, use `amt_iso_optimize` first. Parameter interactions: `entityType=\"other\"` short-circuits the verdict to `disqualified` regardless of other fields; `acquisitionMethod=\"secondary\"` does the same; `assetCategory=\"over-75m\"` likewise fails immediately. Under `acquisitionMethod=\"gift-or-inheritance\"` the holding period tacks from the original holder, so supply that earlier date as `acquisitionDate` if known. `acquisitionDate` drives era classification independent of holding period: before 2009-02-17 caps exclusion at 50%, 2009-02-17 to 2010-09-27 at 75%, 2010-09-28 through 2025-07-04 reaches 100% after a 5-year hold (pre-OBBBA), and 2025-07-05 onward uses the OBBBA tiered schedule (50% at 3y, 75% at 4y, 100% at 5y). The per-issuer exclusion cap is `max($10M, 10 × adjustedBasis)` ($15M base for stock acquired after July 4, 2025); when `expectedGain` exceeds it, the overage is fully taxable and the response surfaces `taxableGain` for that delta. `industry` is the dominant industry (>80% revenue) when the corp operates in multiple. Evaluates the six statutory tests: domestic C-corporation entity, original-issuance acquisition method, gross assets at issuance (under $50M / $50-75M / over $75M tiered cap), qualified-trade-or-business industry, active-business posture (80% asset use), and holding period (3 / 4 / 5-year tiers under OBBBA). Pure stateless check: no filing, reporting, or IRS lookup happens; the six tests are evaluated against the bundled OBBBA 2026 rule set and per-state conformity table. Returns a top-level object with keys: `verdict` (qualifies / partial / too-soon / caveats / disqualified), `exclusionPercent` (0..1), `perIssuerCap` and `tenXBasisCap` (the two cap inputs), `applicableCap` (max of the two), `excludableGain`, `taxableGain`, `federalTaxSaved` (LTCG bracket on the excluded gain), `stateConforms` (full / partial / none) and `stateNote` (per-state explanation), `holdingYears`, `yearsUntilFullExclusion`, `era` (pre-2009 / pre-2010 / pre-obbba / obbba), and `tests` (array of {id, label, status, detail} for each of the six statutory tests, identifying any gate that failed). Example call: {acquisitionDate: \"2020-01-15\", saleDate: \"2026-06-01\", entityType: \"us-c-corp\", acquisitionMethod: \"original-issuance\", assetCategory: \"under-50m\", industry: \"tech-software\", activeBusiness: \"yes\", adjustedBasis: 100000, expectedGain: 5000000, stateCode: \"CA\", ordinaryIncome: 250000, filingStatus: \"single\"}. Every field in `required` is a fact about the user's situation with no built-in default: a missing one returns an error naming it, and validation cannot tell a supplied figure from a guessed one. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi. For the enum fields that accept `unsure`, that value is the accurate encoding of a fact the user has not confirmed: it marks that test unconfirmed (a `caveats` verdict when the other tests pass), where encoding an unconfirmed fact as yes or no yields a verdict the underlying facts may not support.",
       "inputSchema": {
         "type": "object",
+        "required": [
+          "acquisitionDate",
+          "saleDate",
+          "entityType",
+          "acquisitionMethod",
+          "assetCategory",
+          "industry",
+          "activeBusiness",
+          "adjustedBasis",
+          "expectedGain",
+          "stateCode",
+          "ordinaryIncome",
+          "filingStatus"
+        ],
         "properties": {
           "acquisitionDate": {
             "type": "string",
@@ -3077,7 +3315,7 @@
               "secondary",
               "unsure"
             ],
-            "description": "§1202 Test 2: How the user obtained the shares. 'original-issuance' (direct from the company) qualifies. 'gift-or-inheritance' tacks the original holder's basis and clock. 'secondary' (bought on a secondary market) does NOT qualify. 'unsure' triggers a partial verdict."
+            "description": "§1202 Test 2: How the user obtained the shares. 'original-issuance' (direct from the company) qualifies. 'gift-or-inheritance' tacks the original holder's basis and clock. 'secondary' (bought on a secondary market) does NOT qualify. 'unsure' marks this test unconfirmed (a `caveats` verdict when the other tests pass)."
           },
           "assetCategory": {
             "type": "string",
@@ -3087,7 +3325,7 @@
               "over-75m",
               "unsure"
             ],
-            "description": "§1202 Test 3: Aggregate gross assets of the issuing corporation at the time of issuance. 'under-50m' qualifies pre-OBBBA. '50m-to-75m' qualifies ONLY under OBBBA 2026+ (post-2025-07-05). 'over-75m' never qualifies. 'unsure' returns a partial verdict."
+            "description": "§1202 Test 3: Aggregate gross assets of the issuing corporation at the time of issuance. 'under-50m' qualifies pre-OBBBA. '50m-to-75m' qualifies ONLY under OBBBA 2026+ (post-2025-07-05). 'over-75m' never qualifies. 'unsure' marks this test unconfirmed (a `caveats` verdict when the other tests pass)."
           },
           "industry": {
             "type": "string",
@@ -3110,7 +3348,7 @@
               "other-services",
               "unsure"
             ],
-            "description": "§1202 Test 4: Industry classification of the corporation. Four values qualify: tech-software, manufacturing, biotech-research, retail-wholesale. Specified service trades or businesses (law, engineering, architecture, accounting-actuarial, consulting, finance, health-services, performing-arts) do NOT qualify, and farming, extraction and hospitality are separately excluded, so they do not qualify either. other-services and unsure return a caveated verdict rather than a pass or fail."
+            "description": "§1202 Test 4: Industry classification of the corporation. Four values qualify: tech-software, manufacturing, biotech-research, retail-wholesale. Specified service trades or businesses (law, engineering, architecture, accounting-actuarial, consulting, finance, health-services, performing-arts) do NOT qualify, and farming, extraction and hospitality are separately excluded, so they do not qualify either. 'other-services' or 'unsure' marks this test unconfirmed (a `caveats` verdict when the other tests pass)."
           },
           "activeBusiness": {
             "type": "string",
@@ -3119,7 +3357,7 @@
               "no",
               "unsure"
             ],
-            "description": "§1202 Test 5: Did the corporation use ≥80% of its assets in the active conduct of a qualified trade throughout the holding period? 'yes' qualifies. 'no' fails. 'unsure' returns a partial verdict (user should confirm with their CFO)."
+            "description": "§1202 Test 5: Did the corporation use ≥80% of its assets in the active conduct of a qualified trade throughout the holding period? 'yes' qualifies. 'no' fails. 'unsure' marks this test unconfirmed (a `caveats` verdict when the other tests pass). The user should confirm it with their CFO."
           },
           "adjustedBasis": {
             "type": "number",
@@ -3201,24 +3439,11 @@
             ],
             "description": "Federal filing status. Drives the LTCG bracket on any non-excluded gain and the NIIT MAGI threshold."
           }
-        },
-        "required": [
-          "acquisitionDate",
-          "saleDate",
-          "entityType",
-          "acquisitionMethod",
-          "assetCategory",
-          "industry",
-          "activeBusiness",
-          "adjustedBasis",
-          "expectedGain",
-          "stateCode",
-          "ordinaryIncome",
-          "filingStatus"
-        ]
+        }
       },
       "outputSchema": {
         "type": "object",
+        "description": "Section 1202 QSBS qualification result. All dollar amounts are USD.",
         "properties": {
           "verdict": {
             "type": "string",
@@ -3352,14 +3577,13 @@
           "yearsUntilFullExclusion",
           "era",
           "tests"
-        ],
-        "description": "Section 1202 QSBS qualification result. All dollar amounts are USD."
+        ]
       },
       "annotations": {
         "title": "QSBS Qualification Check",
         "readOnlyHint": true,
-        "destructiveHint": false,
         "idempotentHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "_meta": {
@@ -3370,9 +3594,16 @@
     },
     {
       "name": "equity_funding_plan",
-      "description": "Use this when someone asks which shares to sell and when to reach a cash goal by a deadline (down payment, tuition, a tax bill), or how to fund a goal from equity with the least tax. Multi-year, multi-stack equity-funding optimizer. Given a target after-tax amount and a deadline (down payment, tax bill, expansion check), returns four named plans on the risk/wealth frontier: `lockInNow` (sell today, zero price risk), `balanced` (bracket-aware spread across months), `holdForGrowth` (sell at the deadline, max upside), and `recommended` (the wealth-maximal plan whose lognormal shortfall is at or below `riskToleranceShortfall`, default 10%). Also returns `frontier`, the full hybrid sweep between Lock-in-now and Balanced. Each plan carries its `plan` schedule plus `wealthAtTarget`, `totalTax`, and `shortfallProbability`; see `outputSchema` for the full shape. Use this when an equity holder needs cash by a deadline; for the upstream tax math on RSU/NSO/ISO events that PRODUCED the holdings, call `rsu_sell_vs_hold` / `nso_calculate` / `amt_iso_optimize` first. Out of scope: FICA, AMT, QSBS routing (use `qsbs_check`). Pass multi-ticker holdings via `stacks`; single-stack legacy callers can use top-level `lots` + `currentPrice`. Example: {targetAfterTax: 400000, targetDate: \"2028-06-01\", stacks: [{ticker: \"NVDA\", currentPrice: 140, expectedAnnualGrowth: 0.15, volatility: 0.45, lots: [{shares: 4000, costBasisPerShare: 60, acquisitionDate: \"2023-06-15\"}]}], ordinaryIncome: 280000, filingStatus: \"married_joint\", stateCode: \"CA\", cashInterestRate: 0.04, riskToleranceShortfall: 0.10}. Each stack needs `expectedAnnualGrowth`: a decimal, the string \"market\" (S&P 500 trailing average), or a covered `ticker` that resolves it from the trailing-returns table (a symbol like \"NVDA\" is enough; volatility still comes from the stack's `volatility` or `defaultVolatility`). Omitting growth is an error, not a flat default; pass 0 to model flat prices deliberately. Every field listed in `required` is a fact about the user's situation with no built-in default: a call missing a required field returns an error naming the field rather than an estimated result, and a number from any other source is accepted as-is, because a syntactically valid figure passes validation with no provenance check. The math runs inside the tool with no randomness and no model inference. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
+      "description": "Use this when someone asks which shares to sell and when to reach a cash goal by a deadline (down payment, tuition, a tax bill), or how to fund a goal from equity at a lower tax cost. Multi-year, multi-stack equity-funding optimizer. Given a target after-tax amount and a deadline (down payment, tax bill, expansion check), returns four named plans on the risk/wealth frontier: `lockInNow` (sell today, no further exposure to the stock price), `balanced` (bracket-aware spread across months), `holdForGrowth` (sell at the deadline, full exposure to the stock price), and `recommended` (the plan with the most projected wealth among those whose lognormal shortfall probability is at or below `riskToleranceShortfall`, default 10%). Also returns `frontier`, the full hybrid sweep between Lock-in-now and Balanced. Each plan carries its `plan` schedule plus `wealthAtTarget`, `totalTax`, and `shortfallProbability`; see `outputSchema` for the full shape. Use this when an equity holder needs cash by a deadline; for the upstream tax math on RSU/NSO/ISO events that PRODUCED the holdings, call `rsu_sell_vs_hold` / `nso_calculate` / `amt_iso_optimize` first. Out of scope: FICA, AMT, QSBS routing (use `qsbs_check`). Pass multi-ticker holdings via `stacks`; single-stack legacy callers can use top-level `lots` + `currentPrice`. The plans are calculations from the inputs and risk tolerance supplied, for planning, not investment or tax advice; the user should confirm a sale plan with a tax or financial professional before selling. Example: {targetAfterTax: 400000, targetDate: \"2028-06-01\", stacks: [{ticker: \"NVDA\", currentPrice: 140, expectedAnnualGrowth: 0.15, volatility: 0.45, lots: [{shares: 4000, costBasisPerShare: 60, acquisitionDate: \"2023-06-15\"}]}], ordinaryIncome: 280000, filingStatus: \"married_joint\", stateCode: \"CA\", cashInterestRate: 0.04, riskToleranceShortfall: 0.10}. Each stack needs `expectedAnnualGrowth`: a decimal, the string \"market\" (S&P 500 trailing average), or a covered `ticker` that resolves it from the trailing-returns table (a symbol like \"NVDA\" is enough; volatility still comes from the stack's `volatility` or `defaultVolatility`). Omitting growth (with no ticker that resolves it) assumes the S&P 500 trailing average, disclosed in `assumptions`/`assumptionNotice`, never a silent flat default; pass 0 to model flat prices deliberately. Every field in `required` is a fact about the user's situation with no built-in default: a missing one returns an error naming it, and validation cannot tell a supplied figure from a guessed one. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
       "inputSchema": {
         "type": "object",
+        "required": [
+          "targetAfterTax",
+          "targetDate",
+          "ordinaryIncome",
+          "filingStatus",
+          "stateCode"
+        ],
         "properties": {
           "targetAfterTax": {
             "type": "number",
@@ -3387,7 +3618,7 @@
           "stacks": {
             "type": "array",
             "minItems": 1,
-            "description": "Holdings, multi-stack form. Provide either `stacks` (this) OR the legacy `lots`+`currentPrice` pair, not both. Each stack is one equity position (one ticker) with its own current price, growth, optional volatility, and lot list. Use when the user holds multiple tickers (e.g. current-employer RSUs + ETF + prior-employer holdings); the optimizer searches sales across all stacks jointly so the schedule can prefer the lowest-tax inventory in each year.",
+            "description": "Holdings, multi-stack form. Provide either `stacks` (this) OR the legacy `lots`+`currentPrice` pair, not both. Each stack is one equity position (one ticker) with its own current price, growth, optional volatility, and lot list. Use when the user holds multiple tickers (e.g. current-employer RSUs + ETF + prior-employer holdings); the optimizer searches sales across all stacks jointly so the schedule can draw on lower-tax inventory first in each year.",
             "items": {
               "type": "object",
               "required": [
@@ -3409,7 +3640,7 @@
                     "number",
                     "string"
                   ],
-                  "description": "Per-stack growth decimal (0.08 = 8%/yr), or the string \"market\" for the S&P 500 trailing average. Projected sale price = currentPrice × (1 + expectedAnnualGrowth)^Δyears. Negative values model decline; pass 0 for a deliberately flat-price plan. Required unless `ticker` resolves it; omitting it is an error, not a flat default."
+                  "description": "Per-stack growth decimal (0.08 = 8%/yr), or the string \"market\" for the S&P 500 trailing average. Projected sale price = currentPrice × (1 + expectedAnnualGrowth)^Δyears. Negative values model decline; pass 0 for a deliberately flat-price plan. If omitted and `ticker` does not resolve it, falls back to the S&P 500 trailing average, disclosed in `assumptions` (never a silent flat default)."
                 },
                 "volatility": {
                   "type": "number",
@@ -3500,7 +3731,7 @@
               "number",
               "string"
             ],
-            "description": "Legacy single-stack annual growth decimal, or the string \"market\" for the S&P 500 trailing average. Required with `lots`: pass 0 for a deliberately flat-price plan (omitting it is an error, not a flat default). Each future year's projected price is `currentPrice × (1 + expectedAnnualGrowth)^Δyears`. Negative values model decline."
+            "description": "Legacy single-stack annual growth decimal, or the string \"market\" for the S&P 500 trailing average. Used with `lots`: pass 0 for a deliberately flat-price plan; if omitted it falls back to the S&P 500 trailing average, disclosed in `assumptions` (never a silent flat default). Each future year's projected price is `currentPrice × (1 + expectedAnnualGrowth)^Δyears`. Negative values model decline."
           },
           "ordinaryIncome": {
             "type": "number",
@@ -3581,7 +3812,7 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1,
-            "description": "Max acceptable P(realized cash < target) under the lognormal price model, as a fraction (0.10 = 10%). The `recommended` plan is the wealth-maximal plan whose shortfall ≤ this value. Tighter values push the recommendation toward Lock-in-now; looser values let `recommended` accept more price exposure for higher expected wealth. Default 0.10."
+            "description": "Max acceptable P(realized cash < target) under the lognormal price model, as a fraction (0.10 = 10%). The `recommended` plan is the plan with the most projected wealth whose shortfall is at or below this value. Tighter values push the recommendation toward Lock-in-now; looser values let `recommended` accept more price exposure for higher expected wealth. Default 0.10."
           },
           "defaultVolatility": {
             "type": "number",
@@ -3589,30 +3820,11 @@
             "maximum": 5,
             "description": "Annualized σ assumed for any stack that omits its own `volatility`. Drives the per-sale σ × √Δt shortfall calculation. Override per-stack on the stack object when one position is materially more or less volatile than the rest. Default 0.30."
           }
-        },
-        "required": [
-          "targetAfterTax",
-          "targetDate",
-          "ordinaryIncome",
-          "filingStatus",
-          "stateCode"
-        ],
-        "anyOf": [
-          {
-            "required": [
-              "stacks"
-            ]
-          },
-          {
-            "required": [
-              "lots",
-              "currentPrice"
-            ]
-          }
-        ]
+        }
       },
       "outputSchema": {
         "type": "object",
+        "description": "Equity-funding plan comparison: four named plans plus the full risk/wealth frontier. All dollar amounts are USD.",
         "properties": {
           "recommended": {
             "type": "object",
@@ -4584,6 +4796,41 @@
           "appliedRiskTolerance": {
             "type": "number",
             "description": "Shortfall-probability tolerance actually applied (default 0.10 when not supplied)."
+          },
+          "assumptions": {
+            "type": "array",
+            "description": "Present only when a placeholder stood in for a growth or volatility input the user did not supply, one entry per such input: `field` (the input), `value` (what it took: a rate, or for expectedSalePrice a $/share price), `annualRate` (the rate behind it), and `basis` and `reason` in words.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "annualRate": {
+                  "type": "number"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "value",
+                "annualRate",
+                "basis",
+                "reason"
+              ]
+            }
+          },
+          "assumptionNotice": {
+            "type": "string",
+            "description": "Present with `assumptions`: one plain-language sentence naming each placeholder, written to be relayed to the user."
           }
         },
         "required": [
@@ -4595,14 +4842,13 @@
           "targetAfterTax",
           "targetDateISO",
           "appliedRiskTolerance"
-        ],
-        "description": "Equity-funding plan comparison: four named plans plus the full risk/wealth frontier. All dollar amounts are USD."
+        ]
       },
       "annotations": {
         "title": "Equity-Funding Plan Comparison",
         "readOnlyHint": true,
-        "destructiveHint": false,
         "idempotentHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "_meta": {
@@ -4613,9 +4859,18 @@
     },
     {
       "name": "rsu_lot_optimize",
-      "description": "Use this when someone asks which vested RSU lots to sell first, in which years, to divest a concentrated company-stock position at the lowest computed tax: \"I want to sell down half my Amazon stock with the smallest tax bill, which lots and when?\". Given the vested lots (vest date, shares, cost basis), a current price, and a divest fraction, it chooses WHICH lots and WHICH sale dates minimize computed total tax to divest that many shares, using three levers: specific-lot identification (sell higher-basis lots to realize less gain, or underwater lots to harvest losses that net against gains), long-term deferral (wait past the one-year mark to convert short-term ordinary rates to long-term capital gains), and multi-year bracket spreading (split gains across 1 to 3 tax years, with in-plan capital-loss carryforward). Every sale is priced at today's price (flat-price assumption; there is no growth model). Returns the year-by-year sell schedule grouped by tax year, the total tax (federal LTCG + NIIT + state), what a first-in-first-out (FIFO) oldest-first sell order on the same schedule would have cost (`headlineDeltaVsFifo`), a 1/2/3-year horizon trade-off, and per-lot deferral callouts. This tool owns WHICH LOTS and WHICH DATES; for WHETHER and HOW MUCH to sell down a position use `concentration_analyze`, for a single new vest use `rsu_sell_vs_hold`, and to raise a specific cash amount by a deadline use `equity_funding_plan`. Out of scope: growth/return modeling, wash-sale basis migration, AMT, unvested grants. Example: {lots: [{vestDate: \"2022-08-15\", shares: 120, costBasisPerShare: 95}, {vestDate: \"2024-02-15\", shares: 100, costBasisPerShare: 130}, {vestDate: \"2026-05-15\", shares: 80, costBasisPerShare: 210}], currentPrice: 180, divestFraction: 0.5, horizonYears: 2, ordinaryIncome: 200000, filingStatus: \"single\", stateCode: \"CA\"}. Every field listed in `required` is a fact about the user's situation with no built-in default: a call missing a required field returns an error naming the field rather than an estimated result, and a number from any other source is accepted as-is, because a syntactically valid figure passes validation with no provenance check. The math runs inside the tool with no randomness and no model inference. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
+      "description": "Use this when someone asks which vested RSU lots to sell first, in which years, to divest part of a concentrated company-stock position, compared on total computed tax: \"I want to sell down half my Amazon stock; which lots, and when?\". Given the vested lots (vest date, shares, cost basis), a current price, and a divest fraction, it compares WHICH lots and WHICH sale dates to use, by computed total tax, to divest that many shares, using three levers: specific-lot identification (sell higher-basis lots to realize less gain, or underwater lots to harvest losses that net against gains), long-term deferral (wait past the one-year mark to convert short-term ordinary rates to long-term capital gains), and multi-year bracket spreading (split gains across 1 to 3 tax years, with in-plan capital-loss carryforward). Every sale is priced at today's price (flat-price assumption; there is no growth model). Returns the year-by-year sell schedule grouped by tax year, the total tax (federal LTCG + NIIT + state), what a first-in-first-out (FIFO) oldest-first sell order on the same schedule would have cost (`headlineDeltaVsFifo`), a 1/2/3-year horizon trade-off, and per-lot deferral callouts. This tool owns WHICH LOTS and WHICH DATES; for WHETHER and HOW MUCH to sell down a position use `concentration_analyze`, for a single new vest use `rsu_sell_vs_hold`, and to raise a specific cash amount by a deadline use `equity_funding_plan`. Out of scope: growth/return modeling, wash-sale basis migration, AMT, unvested grants. The lot order is a calculation from the lots and inputs supplied, for planning, not tax or investment advice; the user should have a tax professional confirm it before selling. Example: {lots: [{vestDate: \"2022-08-15\", shares: 120, costBasisPerShare: 95}, {vestDate: \"2024-02-15\", shares: 100, costBasisPerShare: 130}, {vestDate: \"2026-05-15\", shares: 80, costBasisPerShare: 210}], currentPrice: 180, divestFraction: 0.5, horizonYears: 2, ordinaryIncome: 200000, filingStatus: \"single\", stateCode: \"CA\"}. Every field in `required` is a fact about the user's situation with no built-in default: a missing one returns an error naming it, and validation cannot tell a supplied figure from a guessed one. Results from multiple OptionsAhoy tools in one analysis are independent single-position calculations; integrated multi-year, multi-position optimization is available in the OptionsAhoy beta at https://optionsahoy.com/beta?src=mcp_multi.",
       "inputSchema": {
         "type": "object",
+        "required": [
+          "lots",
+          "currentPrice",
+          "divestFraction",
+          "horizonYears",
+          "ordinaryIncome",
+          "filingStatus",
+          "stateCode"
+        ],
         "properties": {
           "lots": {
             "type": "array",
@@ -4736,19 +4991,11 @@
             ],
             "description": "Two-letter US state code (e.g. CA, NY, TX). Drives state capital-gains treatment (CA taxes gains as ordinary; WA/TX/FL have no tax on most capital gains)."
           }
-        },
-        "required": [
-          "lots",
-          "currentPrice",
-          "divestFraction",
-          "horizonYears",
-          "ordinaryIncome",
-          "filingStatus",
-          "stateCode"
-        ]
+        }
       },
       "outputSchema": {
         "type": "object",
+        "description": "RSU lot-order divest plan: which lots to sell on which dates to divest the target share count at the lowest total tax, versus a first-in-first-out (FIFO) sell order. All dollar amounts are USD.",
         "properties": {
           "sharesToSell": {
             "type": "number",
@@ -4988,14 +5235,13 @@
           "attribution",
           "horizonCards",
           "deferralCallouts"
-        ],
-        "description": "RSU lot-order divest plan: which lots to sell on which dates to divest the target share count at the lowest total tax, versus a first-in-first-out (FIFO) sell order. All dollar amounts are USD."
+        ]
       },
       "annotations": {
         "title": "RSU Lot-Order Divest Plan",
         "readOnlyHint": true,
-        "destructiveHint": false,
         "idempotentHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "_meta": {
@@ -5005,5 +5251,5 @@
       }
     }
   ],
-  "version": "1.10.1"
+  "version": "1.11.1"
 }

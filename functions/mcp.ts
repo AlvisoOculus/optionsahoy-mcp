@@ -28,36 +28,8 @@ import { SERVER_INSTRUCTIONS } from './_lib/mcp-instructions';
 import { SCENARIO_WIDGET_RESOURCE, SCENARIO_WIDGET_RESULT_META, SCENARIO_WIDGET_URI } from './_lib/mcp-widget';
 import { coveredTickers } from '../lib/data/trailing-returns';
 import { warmForCall } from './_lib/calc-parsers';
+import { PROMPTS_LIST, RESOURCES_LIST, TOOLS_LIST } from './_lib/mcp-lists';
 
-// Precomputed projections for the list endpoints. These fire on every MCP
-// client connect; doing the .map() once at module load avoids reallocating
-// on each request.
-const TOOLS_LIST = TOOLS.map((t) => ({
-  name: t.name,
-  description: t.description,
-  inputSchema: t.inputSchema,
-  outputSchema: t.outputSchema,
-  annotations: t.annotations,
-  // ChatGPT's widget pointer. Spec-ignored by every other client, and absent
-  // from the published toolspec.json (see buildToolSpec).
-  ...(t._meta ? { _meta: t._meta } : {}),
-}));
-// The ui:// widget template is listed alongside the markdown documents:
-// ChatGPT's detection looks for a tool's openai/outputTemplate AND the
-// corresponding ui:// resource, so hiding it (the first cut of this) makes
-// the widget silently undiscoverable. The cost to other clients is one
-// clearly-labelled extra entry they will never read.
-const RESOURCES_LIST = [...RESOURCES, SCENARIO_WIDGET_RESOURCE].map((r) => ({
-  uri: r.uri,
-  name: r.name,
-  description: r.description,
-  mimeType: r.mimeType,
-}));
-const PROMPTS_LIST = PROMPTS.map((p) => ({
-  name: p.name,
-  description: p.description,
-  arguments: p.arguments,
-}));
 const GET_DESCRIPTOR = {
   name: 'OptionsAhoy MCP Server',
   version: SERVER_VERSION,

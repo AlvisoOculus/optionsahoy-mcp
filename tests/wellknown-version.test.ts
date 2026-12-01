@@ -1,6 +1,6 @@
 // AlphaLatitude Inc. © 2026
 //
-// The discovery files under public/.well-known/ each advertise a `version`.
+// The discovery files npm run gen:wellknown stamps each advertise a `version`.
 // They are hand-maintained JSON, so they drift: on 2026-08-10 the server
 // reported 1.10.1 through initialize while mcp.json still said 1.0.0 and both
 // agent cards said 0.1.0 - versions from before the tool suite existed.
@@ -24,9 +24,11 @@ const VERSIONED = [
   // had no guard at all: it sat at 1.9.8 while this repo reported 1.10.1.
   // Skipped when the sibling checkout is absent (CI clones one repo).
   '../optionsahoy_web/web/public/.well-known/mcp.json',
+  // A plugin manifest for MCP directories; it sat at 1.10.1 through 1.11.1 (#293).
+  'lhm.plugin.json',
 ];
 
-describe('.well-known discovery files track the package version', () => {
+describe('discovery files track the package version', () => {
   it.each(VERSIONED)('%s matches package.json', (file) => {
     if (!existsSync(file)) return; // sibling repo not checked out
     const doc = JSON.parse(readFileSync(file, 'utf8')) as { version?: string };

@@ -9,7 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { TOOLS } from '../functions/_lib/mcp-tools';
-import { PROMPTS } from '../functions/_lib/mcp-prompts';
+import { buildLhmPlugin } from '../scripts/codegen/gen-lhm-plugin.mjs';
 import { SERVER_INSTRUCTIONS } from '../functions/_lib/mcp-instructions';
 import { QSBS_INDUSTRY_OPTIONS } from '../lib/calc/qsbs';
 import { evaluateQsbs, type QsbsInputs } from '@/lib/calc/qsbs';
@@ -245,32 +245,16 @@ describe('qsbs_check industry description matches the engine table', () => {
   });
 });
 
-// ── lhm.plugin.json is a HAND-MAINTAINED mirror ──────────────────────────
-// Unlike public/toolspec.json and public/openapi.json, this descriptor has no
-// generator in this repo (checked: scripts/, scripts/codegen/, package.json).
-// It is published to a third-party directory, so a stale copy is a stale claim
-// in front of real users - which is exactly how the "cached implied volatility"
-// wording outlived the cached table it described. Until it gains a generator,
-// this test IS the drift guard: edit mcp-prompts.ts, then mirror the same
-// strings here, and this fails until you do.
-describe('lhm.plugin.json mirrors the prompt source of truth', () => {
-  const plugin = JSON.parse(readFileSync('lhm.plugin.json', 'utf8')) as {
-    prompts: Array<{ name: string; description: string; arguments?: Array<{ name: string; description: string }> }>;
-  };
-  const byPromptName = new Map(plugin.prompts.map((p) => [p.name, p]));
-
-  for (const prompt of PROMPTS) {
-    it(`${prompt.name}: description and argument text match`, () => {
-      const mirrored = byPromptName.get(prompt.name);
-      expect(mirrored, `lhm.plugin.json is missing prompt "${prompt.name}"`).toBeDefined();
-      expect(mirrored!.description).toBe(prompt.description);
-      for (const arg of prompt.arguments ?? []) {
-        const mirroredArg = (mirrored!.arguments ?? []).find((a) => a.name === arg.name);
-        expect(mirroredArg, `missing argument "${arg.name}"`).toBeDefined();
-        expect(mirroredArg!.description).toBe(arg.description);
-      }
-    });
-  }
+// ── lhm.plugin.json is generated ─────────────────────────────────────────
+// A stale copy is a stale claim in front of real users - which is how the
+// "cached implied volatility" wording outlived the cached table it described.
+// See scripts/codegen/gen-lhm-plugin.mts; its version is checked in
+// tests/wellknown-version.test.ts.
+describe('lhm.plugin.json', () => {
+  it('matches what its generator writes (npm run gen:lhm)', () => {
+    const plugin = JSON.parse(readFileSync('lhm.plugin.json', 'utf8')) as Record<string, unknown>;
+    expect(plugin).toEqual(buildLhmPlugin(plugin));
+  });
 });
 
 // The published surfaces must not describe the RETIRED mechanism. Volatility
