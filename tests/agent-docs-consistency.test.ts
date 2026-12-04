@@ -257,6 +257,17 @@ describe('lhm.plugin.json', () => {
   });
 });
 
+// The bug-report template lists the tools in a dropdown. A tool added or
+// renamed without updating it leaves reporters unable to name the tool.
+describe('bug-report issue template', () => {
+  it('lists exactly the tools /mcp serves', () => {
+    const yml = readFileSync('.github/ISSUE_TEMPLATE/bug_report.yml', 'utf8');
+    const block = yml.split(/\n\s*id: tool\n/)[1]?.split(/\n\s*validations:/)[0] ?? '';
+    const listed = [...block.matchAll(/^\s*- ([a-z_]+)\s*$/gm)].map((m) => m[1]);
+    expect(listed).toEqual(TOOLS.map((t) => t.name));
+  });
+});
+
 // The published surfaces must not describe the RETIRED mechanism. Volatility
 // stopped coming from a table baked into the package (lib/data/trailing-vols)
 // in 2026-08; it now resolves per call from a published feed behind a

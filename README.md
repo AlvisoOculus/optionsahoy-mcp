@@ -398,7 +398,7 @@ Resource URIs and prompt names are case-sensitive. Pull the canonical list with 
 The tax engine ships with 2026 inflation-adjusted brackets, OBBBA 2026 QSBS rules, and current state-conformity tables. If results look off for a multi-year horizon, verify the input `grantDate`, `acquisitionDate`, or `saleDate` falls in the year you expect — the engine resolves brackets per tax year.
 
 **Reporting a calculation bug or unexpected output**
-Email andrew@alphalatitude.com with: the exact JSON-RPC request body, the response, the expected value, and (if known) the IRS publication or state statute the expected value derives from.
+[Open a bug report](https://github.com/AlvisoOculus/optionsahoy-mcp/issues/new?template=bug_report.yml) with the exact JSON-RPC request body, the response, the expected value, and (if known) the IRS publication or state statute the expected value derives from. Issues are public, so use made-up figures that still reproduce the problem. If it only reproduces with your real numbers, email andrew@alphalatitude.com instead. Security reports go through [SECURITY.md](SECURITY.md), not an issue.
 
 ## Privacy Policy
 
