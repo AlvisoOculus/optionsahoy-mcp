@@ -1,0 +1,59 @@
+name: Calculation bug or unexpected output
+description: A tool returned a wrong number, an error, or a result you did not expect.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Issues are public, so please use made-up figures that still reproduce the problem. If it only reproduces with your real numbers, use the email address in the README instead. Security reports go through SECURITY.md, not an issue.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options:
+        - amt_iso_optimize
+        - nso_calculate
+        - rsu_sell_vs_hold
+        - concentration_analyze
+        - protective_put_price
+        - qsbs_check
+        - equity_funding_plan
+        - rsu_lot_optimize
+        - Not sure / other
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where you called it
+      options:
+        - Hosted server (https://optionsahoy.com/mcp)
+        - Local stdio server (npx optionsahoy-mcp)
+        - Claude Desktop extension (MCPB)
+        - REST API (/api/v1)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: Request
+      description: The exact JSON-RPC request body, or the tool arguments your client sent.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: response
+    attributes:
+      label: Response
+      description: What the tool returned.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: The value you expected, and (if known) the IRS publication or state statute it comes from.
+    validations:
+      required: true
