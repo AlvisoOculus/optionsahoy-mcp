@@ -10,11 +10,13 @@
 # trades this run's GitHub OIDC token for a short-lived publish token. Each
 # package has a trusted publisher on npmjs.com (package → Settings → Trusted
 # Publisher): GitHub Actions, AlvisoOculus / optionsahoy-mcp, workflow
-# `npm-publish.yml`, no environment, publish and stage publish allowed. Set up
+# `npm-publish.yml`, no environment, direct publish allowed. Set up
 # 2026-12-12, replacing the granular token in NPM_TOKEN (expires 2026-12-14).
-# Renaming this file breaks publishing until both trusted publishers are
-# edited to match. Trusted publishing needs npm >= 11.5.1 (staging, 11.15.0)
-# and Node >= 22.14, hence the Node 22 + npm 11 steps in the publish jobs.
+# Publishing is direct: no staging, no approval, no 2FA or security key, and
+# npm's "disallow tokens" package setting does not block it (OIDC is not a
+# token). Renaming this file breaks publishing until both trusted publishers
+# are edited to match. Trusted publishing needs npm >= 11.5.1 and
+# Node >= 22.14, hence the Node 22 + npm 11 steps in the publish jobs.
 #
 # TWO packages ship from here on a Release:
 #   - the root `optionsahoy-mcp` (stdio server) at package.json version, and
@@ -32,12 +34,6 @@
 #
 # Or just merge the version bump: a push to main that changes package.json to
 # a version with no release yet cuts and publishes `v<version>` the same way.
-#
-# STAGED PUBLISH: dispatch with `stage` checked (and no tag) to run
-# `npm stage publish` instead of `npm publish`. The versions upload but stay
-# private until a maintainer runs `npm stage approve <id>` (or `reject`) with
-# 2FA; `npm stage list <package>` shows the ids. A staged version holds its
-# version number, so stage a version that is not on npm yet.
 
 name: Publish to npm
 
@@ -58,11 +54,6 @@ on:
         description: 'Cut this GitHub release first, then publish it (e.g. v1.10.2). Blank = only republish the current commit to npm.'
         required: false
         default: ''
-      stage:
-        description: 'Stage instead of publish: npm holds the versions until a maintainer approves them with 2FA (npm stage approve). Leave the tag blank.'
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: read
@@ -103,17 +94,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           INPUT_TAG: ${{ inputs.tag }}
-          STAGE: ${{ inputs.stage }}
         run: |
           set -euo pipefail
           tag=''
-          # A staged version is not public yet, so cutting a release for it
-          # would attach the .mcpb and point the MCP registry at a version
-          # npm does not serve.
-          if [ "$STAGE" = true ] && [ -n "$INPUT_TAG" ]; then
-            echo "::error::stage and tag together: stage with a blank tag, and cut the release after the staged versions are approved."
-            exit 1
-          fi
           if [ "$EVENT" = workflow_dispatch ]; then
             tag="$INPUT_TAG"
           elif [ "$EVENT" = push ]; then
@@ -176,8 +159,8 @@ jobs:
           # Node 20/22's in the last digit of a few engine examples.
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
-      # Trusted publishing needs npm >= 11.5.1 and staging 11.15.0; Node 22
-      # bundles npm 10, so install the npm 11 line explicitly.
+      # Trusted publishing needs npm >= 11.5.1; Node 22 bundles npm 10, so
+      # install the npm 11 line explicitly.
       - run: npm install -g npm@^11.21.0 && npm --version
       - run: npm install --no-audit
       # Skip-existing: an unchanged package whose version is already on the
@@ -195,16 +178,10 @@ jobs:
           if npm view "$name@$version" version >/dev/null 2>view-err.txt; then
             echo "$name@$version already on npm; skipping publish (no-op)."
           elif grep -q 'E404' view-err.txt; then
-            if [ "$STAGE" = true ]; then
-              npm stage publish --provenance --access public
-            else
-              npm publish --provenance --access public
-            fi
+            npm publish --provenance --access public
           else
             echo "npm view failed for a non-404 reason; not publishing:"; cat view-err.txt; exit 1
           fi
-        env:
-          STAGE: ${{ inputs.stage }}
 
   # The Vercel AI SDK adapter package (integrations/js/optionsahoy-ai-sdk).
   # Self-contained: its own deps, build (tsc -> dist/), and tests. Published
@@ -226,8 +203,8 @@ jobs:
           # Trusted publishing needs Node >= 22.14; 22 matches the root job.
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
-      # Trusted publishing needs npm >= 11.5.1 and staging 11.15.0; Node 22
-      # bundles npm 10, so install the npm 11 line explicitly.
+      # Trusted publishing needs npm >= 11.5.1; Node 22 bundles npm 10, so
+      # install the npm 11 line explicitly.
       - run: npm install -g npm@^11.21.0 && npm --version
       - run: npm install --no-audit
       - run: npm test # conformance + tool-shape tests gate the publish
@@ -245,16 +222,10 @@ jobs:
           if npm view "$name@$version" version >/dev/null 2>view-err.txt; then
             echo "$name@$version already on npm; skipping publish (no-op)."
           elif grep -q 'E404' view-err.txt; then
-            if [ "$STAGE" = true ]; then
-              npm stage publish --provenance --access public
-            else
-              npm publish --provenance --access public
-            fi
+            npm publish --provenance --access public
           else
             echo "npm view failed for a non-404 reason; not publishing:"; cat view-err.txt; exit 1
           fi
-        env:
-          STAGE: ${{ inputs.stage }}
 
   # Claude Desktop extension: pack the stdio bundle as optionsahoy.mcpb and
   # attach it to the release so docs can link the stable URL
