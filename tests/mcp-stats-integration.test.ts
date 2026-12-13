@@ -143,6 +143,24 @@ describe('mcp.ts -> logCall integration', () => {
     expect(rows[0].errorMsg).toMatch(/required|must be/i);
   });
 
+  // ChatGPT and Codex share the openai-mcp user-agent; only ChatGPT sends
+  // "openai/" hints in _meta. Tagging its rows is what lets the person-in-the-
+  // loop count see a ChatGPT user at all. Rows without the hints stay untagged.
+  it('tags a tools/call carrying ChatGPT _meta hints as client "chatgpt", success and failure alike', async () => {
+    const { db, rows } = mockDb();
+    const meta = { 'openai/locale': 'en-US', 'openai/userAgent': 'Mozilla/5.0' };
+    await flushedCall(
+      [
+        { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'concentration_analyze', arguments: { positionValue: 400000 }, _meta: meta } },
+        { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'concentration_analyze', arguments: { positionValue: 400000 }, _meta: { progressToken: 7 } } },
+        { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'concentration_analyze', arguments: { positionValue: 400000 } } },
+      ],
+      { MCP_STATS: db },
+    );
+    expect(rows.map((r) => r.clientName)).toEqual(['chatgpt', null, null]);
+    expect(rows[0].isError).toBe(1);
+  });
+
   it('logs an unknown tool with isError=1 and the tool name', async () => {
     const { db, rows } = mockDb();
     await flushedCall(

@@ -84,6 +84,11 @@ export interface TrafficBreakdown {
   byKind: { kind: ClientKind; label: string; callers: number; n: number; work: number; workOk: number }[];
   byCaller: CallerTraffic[];
   otherCallers: { callers: number; n: number; work: number; workOk: number };
+  // Every person-in-the-loop caller (kind 'human') that asked for work, uncut by
+  // topCallers: the engagement number, broken down by assistant. byKind's human
+  // total cannot say which assistant moved, and byCaller ranks by request count,
+  // where pings bury a handful of real calls.
+  personWork: { client: string; work: number; workOk: number }[];
   byEndpoint: { endpoint: string; what: string; n: number; errors: number }[];
 }
 
@@ -137,6 +142,10 @@ export function trafficBreakdown(rows: ReqClientRow[], topCallers = 15): Traffic
       top: [...eps].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([endpoint, n]) => ({ endpoint, n })),
     })),
     otherCallers: tally(ranked.slice(topCallers)),
+    personWork: ranked
+      .filter((c) => c.kind === 'human' && c.work > 0)
+      .sort((a, b) => b.work - a.work)
+      .map(({ client, work, workOk }) => ({ client, work, workOk })),
     byEndpoint: [...endpoints.values()].sort((a, b) => b.n - a.n),
   };
 }

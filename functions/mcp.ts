@@ -22,7 +22,7 @@ import { RESOURCES } from './_lib/mcp-resources';
 import { PROMPTS } from './_lib/mcp-prompts';
 import { adaptPromptArgs, toolForPrompt } from './_lib/prompt-aliases';
 import { CALL_COUNT_UNKNOWN, bumpSessionCallCount, nextStepsFor, nextStepsProse } from './_lib/sessions';
-import { isUnmarketedClient } from './_lib/classify';
+import { CHATGPT_CLIENT, isChatGptToolCall, isUnmarketedClient } from './_lib/classify';
 import { LATEST_PROTOCOL_VERSION, SERVER_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from './_lib/version';
 import { SERVER_INSTRUCTIONS } from './_lib/mcp-instructions';
 import { SCENARIO_WIDGET_RESOURCE, SCENARIO_WIDGET_RESULT_META, SCENARIO_WIDGET_URI } from './_lib/mcp-widget';
@@ -203,6 +203,8 @@ async function handle(
         return logErr(-32602, `Unknown tool: ${name}.${hint}`, 'unknown tool', name);
       }
       const toolName = tool.name;
+      // Tool-call rows otherwise carry no client name (see isChatGptToolCall).
+      const clientName = isChatGptToolCall(req.params) ? CHATGPT_CLIENT : undefined;
       // Warm the published market data this call can read before the
       // (synchronous) handler runs: the implied-vol artifact, so a `ticker`
       // resolves a sigma as of the last market close, and that ticker's option
@@ -214,7 +216,7 @@ async function handle(
       await warmForCall(toolName, callArgs ?? {});
       try {
         const result = tool.handler(callArgs ?? {}) as Record<string, unknown>;
-        logs.push({ endpoint, tool: toolName, isError: false, tickers: tickerUses(callArgs, result, false) });
+        logs.push({ endpoint, tool: toolName, isError: false, clientName, tickers: tickerUses(callArgs, result, false) });
         // Capture this successful call's shape as an example (7-day rolling,
         // admin-gated; field names and types only, see callShape).
         samples.push({ surface: 'mcp', tool: toolName, args: callArgs ?? {} });
@@ -280,7 +282,7 @@ async function handle(
         });
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
-        logs.push({ endpoint, tool: toolName, isError: true, errorMsg: message, tickers: tickerUses(callArgs, null, true) });
+        logs.push({ endpoint, tool: toolName, isError: true, errorMsg: message, clientName, tickers: tickerUses(callArgs, null, true) });
         // Name every field the call is missing, not just the first one. An
         // agent filling an unfamiliar schema otherwise pays one round trip per
         // omission; five, for the concentration_analyze call I built by hand on

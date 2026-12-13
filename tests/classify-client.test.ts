@@ -8,7 +8,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { classifyClient, networkKind, KIND_RANK, type ClientKind } from '../functions/admin/mcp-stats';
-import { isInfraClient, isRealClient } from '../functions/_lib/classify';
+import { CHATGPT_CLIENT, isChatGptToolCall, isInfraClient, isRealClient } from '../functions/_lib/classify';
 
 const kind = (c: string | null | undefined, surface = 'rest'): ClientKind =>
   classifyClient(c, surface).kind;
@@ -216,5 +216,19 @@ describe('monitors and research crawlers seen 2026-10-01', () => {
     'Xcode/copilot-xcode', 'Copilot MCP Gateway', 'llama-index', 'mcp-client', 'langgraph',
   ])('real client %s is still counted', (name) => {
     expect(isRealClient(name, 'mcp')).toBe(true);
+  });
+});
+
+describe('isChatGptToolCall', () => {
+  it('is true only when _meta carries an "openai/"-namespaced key', () => {
+    expect(isChatGptToolCall({ name: 'x', _meta: { 'openai/subject': 'v1/abc' } })).toBe(true);
+    expect(isChatGptToolCall({ name: 'x', _meta: { progressToken: 1 } })).toBe(false);
+    expect(isChatGptToolCall({ name: 'x' })).toBe(false);
+    expect(isChatGptToolCall(null)).toBe(false);
+    expect(isChatGptToolCall({ _meta: 'openai/locale' })).toBe(false);
+  });
+
+  it('logs a name the classifier counts as a person in the loop', () => {
+    expect(kind(CHATGPT_CLIENT, 'mcp')).toBe('human');
   });
 });
