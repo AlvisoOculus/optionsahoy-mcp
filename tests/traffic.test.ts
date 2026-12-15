@@ -69,8 +69,24 @@ describe('trafficBreakdown', () => {
   it('is empty, not broken, for a window with no rows', () => {
     expect(trafficBreakdown([])).toEqual({
       total: 0, callers: 0, work: 0, workOk: 0, byKind: [], byCaller: [],
-      otherCallers: { callers: 0, n: 0, work: 0, workOk: 0 }, byEndpoint: [],
+      otherCallers: { callers: 0, n: 0, work: 0, workOk: 0 }, personWork: [], byEndpoint: [],
     });
+  });
+
+  it('lists every person-in-the-loop caller that asked for work, however far down the ranking', () => {
+    const rows = [
+      ...ROWS,
+      { endpoint: 'mcp:tools/call', client: 'chatgpt', n: 2, errors: 1 },
+      { endpoint: 'mcp:tools/call', client: 'Claude-User', n: 3, errors: 0 },
+      { endpoint: 'mcp:tools/call', client: 'openai-mcp/1.0.0 (Codex)', n: 500, errors: 0 },
+    ];
+    const top1 = trafficBreakdown(rows, 1);
+    expect(top1.personWork).toEqual([
+      { client: 'Claude-User', work: 3, workOk: 3 },
+      { client: 'chatgpt', work: 2, workOk: 1 },
+    ]);
+    // copilot-cli is human but only pinged; Codex asked for work but is an agent.
+    expect(trafficBreakdown(ROWS).personWork).toEqual([]);
   });
 });
 

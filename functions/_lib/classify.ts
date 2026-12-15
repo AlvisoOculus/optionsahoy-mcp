@@ -115,3 +115,21 @@ export function isUnmarketedClient(clientName: string | null | undefined, surfac
   if (USER_VIEW_MONITOR.test((clientName ?? '').trim().toLowerCase())) return false;
   return isInfraClient(clientName, surface);
 }
+
+// The client name logged on a tools/call that ChatGPT sent. ChatGPT and Codex
+// share one user-agent and handshake name (openai-mcp/1.0.0, Codex appending
+// "(Codex)"), and the agent rule above files both under 'agent', so a ChatGPT
+// user's call was indistinguishable from an automated Codex harness. ChatGPT
+// (the Apps SDK host) attaches client hints under `_meta` keys namespaced
+// "openai/" (openai/locale, openai/userAgent, openai/userLocation,
+// openai/subject), which Codex and the Responses API are not documented to
+// send. Not yet confirmed against a live ChatGPT call (none had arrived when
+// this shipped): check the first one's row. Only the presence of a key is
+// read, never a value, so nothing about the user is stored. Matches the
+// 'chatgpt' term in the person-in-the-loop rule.
+export const CHATGPT_CLIENT = 'chatgpt';
+
+export function isChatGptToolCall(params: unknown): boolean {
+  const meta = (params as { _meta?: unknown } | null)?._meta;
+  return !!meta && typeof meta === 'object' && Object.keys(meta).some((k) => k.startsWith('openai/'));
+}
