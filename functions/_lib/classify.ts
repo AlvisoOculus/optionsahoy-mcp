@@ -53,12 +53,23 @@ export function classifyClient(
   // *-mcp-health, mcp-*-research/census/inventory/fingerprint...), plus A2A
   // spam (ziwei-*, AgentScout, hultra-link "sondes"). Health and index stay
   // anchored ('-health', 'mcp-index') for the reason above.
-  if (/\b(bot|crawler|spider)\b|gptbot|oai-searchbot|claudebot|google-extended|googlebot|bingbot|applebot|slurp|duckduckbot|yandex|baiduspider|semrush|ahrefs|mj12|dotbot|petalbot|nuclei|zgrab|masscan|censys|shodan|nmap|sqlmap|probe|prober|scan|registr|inspect|introspect|discover|verif|audit|scoring|rug-?pull|catalog|uptime|indexer|scraper|validat|survey|spec-check|vouch|trust-index|detector|\bguard\b|prsm|prism|collector|outreach|marketing|healthcheck|-health\b|liveness|\bwatch\b|checker|observatory|measure|mcp-index|schema|archive|directory|research|census|inventory|fingerprint|latency|study|ecosystem|drift|\bscout|radar|sonde|ziwei/.test(c))
+  if (/\b(bot|crawler|spider)\b|gptbot|oai-searchbot|claudebot|google-extended|googlebot|bingbot|applebot|slurp|duckduckbot|yandex|baiduspider|semrush|ahrefs|mj12|dotbot|petalbot|nuclei|zgrab|masscan|censys|shodan|nmap|sqlmap|probe|prober|scan|registr|inspect|introspect|discover|verif|audit|scoring|rug-?pull|catalog|uptime|indexer|scraper|validat|survey|spec-check|vouch|trust-index|detector|\bguard\b|prsm|prism|collector|outreach|marketing|healthcheck|-health\b|liveness|\bwatch\b|checker|observatory|measure|mcp-index|schema|archive|directory|research|census|inventory|fingerprint|latency|study|ecosystem|drift|assessment|\bscout|radar|sonde|ziwei/.test(c))
     return { kind: 'crawler', label: 'crawler/scanner' };
   // Interactive AI clients: a real person is in the loop (chat UI, IDE,
   // desktop app). 'Claude-User' is the name Claude.ai sends for a
   // user-initiated tool call, so it counts as a human, not an automated agent.
-  if (/claude-user|claude\.ai|claude-desktop|claude-code|chatgpt-user|chatgpt|cursor|cline|roo|windsurf|continue|zed|librechat|witsy|cherry|chatwise|5ire|highlight|tome|copilot|vscode|jetbrains/.test(c))
+  // Names that are also pieces of ordinary words match only as whole words:
+  // until 2027-01-02 'zed' matched "authorized" and "minimized", and 'roo'
+  // matched "proof" and "rooms", so scanners and bots were counted as people.
+  // Products that go by more than one name here:
+  // - github/autopilot is the GitHub Copilot desktop app since its 1.5.0
+  //   (2026-11-23). Until then the same installs connected as copilot-cli.
+  // - github/cli is what VS Code's source calls Copilot CLI. No client has
+  //   sent it here yet; it is listed so a rename cannot drop the CLI too.
+  // - 'visual ?studio' is the IDE, and VS Code when it sends its full name.
+  // - Anthropic/ClaudeAI is Claude.ai's handshake.
+  // 'clozed code' (Android) and 'qoder' are coding agents that a person drives.
+  if (/claude-user|claude\.ai|anthropic\/claudeai|claude-desktop|claude-code|chatgpt-user|chatgpt|\b(?:cline|continue|cursor|roo(?:code)?|tome|zed)\b|clozed code|qoder|windsurf|librechat|witsy|cherry|chatwise|5ire|highlight|copilot|github\/(?:autopilot|cli)\b|vscode|visual ?studio|jetbrains/.test(c))
     return { kind: 'human', label: 'human (AI assistant)' };
   // Programmatic AI agent frameworks / SDKs: an automated caller that may have
   // no person watching the loop.
@@ -123,9 +134,8 @@ export function isUnmarketedClient(clientName: string | null | undefined, surfac
 // (the Apps SDK host) attaches client hints under `_meta` keys namespaced
 // "openai/" (openai/locale, openai/userAgent, openai/userLocation,
 // openai/subject), which Codex and the Responses API are not documented to
-// send. Not yet confirmed against a live ChatGPT call (none had arrived when
-// this shipped): check the first one's row. Only the presence of a key is
-// read, never a value, so nothing about the user is stored. Matches the
+// send. Confirmed against live ChatGPT calls on 2026-12-20. Only the presence of
+// a key is read, never a value, so nothing about the user is stored. Matches the
 // 'chatgpt' term in the person-in-the-loop rule.
 export const CHATGPT_CLIENT = 'chatgpt';
 
