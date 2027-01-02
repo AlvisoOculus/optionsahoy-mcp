@@ -219,6 +219,32 @@ describe('monitors and research crawlers seen 2026-10-01', () => {
   });
 });
 
+// From the 2027-01-02 audit of the logged client names. Names were sent to the
+// live server, in full or cut short, except where a line says made up.
+describe('person in the loop: whole names, not word fragments', () => {
+  it.each([
+    'BurningLegion/1.0 (+human-supervised; public-minimized)', // minimi-zed
+    'proofhouse', 'RoomsPaidServices/0.11', // p-roo-f, roo-ms
+    // made up
+    'customer-sync', 'discontinued-client', 'incliner', 'precursor-labs', 'github/client-x', 'some-cli',
+  ])('%s is not a person', (name) => {
+    expect(kind(name, 'mcp')).toBe('unknown');
+  });
+
+  it('files a security assessment as a scanner, not a person or an agent', () => {
+    expect(kind('mcp-security-assessment/2.0 (authorized)', 'mcp')).toBe('crawler');
+    expect(isRealClient('mcp-security-assessment/2.0 (authorized)', 'mcp')).toBe(false);
+  });
+
+  it.each([
+    'github/autopilot/1.8.0', 'Visual Studio Code', 'VisualStudio', 'Anthropic/ClaudeAI', 'Clozed Code', 'qodercli',
+    // made up
+    'github/cli', 'Roo Code', 'RooCode', 'tome',
+  ])('%s is a person', (name) => {
+    expect(kind(name, 'mcp')).toBe('human');
+  });
+});
+
 describe('isChatGptToolCall', () => {
   it('is true only when _meta carries an "openai/"-namespaced key', () => {
     expect(isChatGptToolCall({ name: 'x', _meta: { 'openai/subject': 'v1/abc' } })).toBe(true);
